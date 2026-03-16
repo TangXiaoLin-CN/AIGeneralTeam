@@ -39,5 +39,6 @@ When making structural changes, read and follow `.claude/skills/_shared/project-
 <!-- Add your project-specific coding standards below -->
 
 ## Language
-- Task files, comments, and documentation: use the language preferred by the team
-- Code: follow the project's existing language conventions
+- **All conversation, task files, comments, documentation, and commit messages MUST be in Chinese (中文)**
+- Code identifiers (variable names, function names, etc.) use English
+- Code comments: Chinese
