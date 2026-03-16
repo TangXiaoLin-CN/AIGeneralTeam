@@ -20,9 +20,10 @@ That's how this project was born.
 
 GeneralAITeam is a **template repository** that defines a standardized multi-role AI collaboration workflow:
 
-- **Architect**: Global planning, task decomposition, interface design, code review
-- **Engineer**: Implements a single task on an isolated branch
-- **Reviewer**: Code review and quality assurance
+- **Architect**: Global planning, task decomposition, interface design, risk assessment
+- **Engineer**: Implements a single task on an isolated branch, writes unit tests
+- **Tester**: Designs acceptance criteria, creates user-friendly test cases, guides human testing
+- **Reviewer**: Code review, test coverage checking, quality assurance
 - **Merge Coordinator**: Branch merging and conflict resolution
 
 Each role is an independent AI session, collaborating through **standardized task files** and **Git branches**.
@@ -36,6 +37,8 @@ Each role is an independent AI session, collaborating through **standardized tas
 | No traceability | Can't tell which conversation produced which code | Staff identity system + work records |
 | Difficult handoff | New conversation can't inherit previous progress | Structured work summaries + denoised logs |
 | Uncontrolled quality | No review process | Reviewer role + standardized review flow |
+| Testing & debugging out of control | AI loops on bugs, debug history lost with context | Tester role + persistent test logs + stuck protocol |
+| Unfamiliar technical domains | User can't judge if AI's fix direction is correct | Tester writes plain-language acceptance criteria + Architect risk warnings |
 | Non-reusable workflow | Configure from scratch for every project | Templated, copy and go |
 
 ## Core Philosophy
@@ -63,6 +66,7 @@ Launch Claude Code in the project directory. The Architect will automatically pe
 ```bash
 /architect "your requirement description"    # Plan and decompose tasks
 /engineer task-001                           # New session, implement task
+/tester task-001                             # New session, design tests + human testing
 /reviewer task-001                           # New session, review code
 /merge-coordinator task-001                  # New session, merge branch
 ```
@@ -80,6 +84,7 @@ GeneralAITeam/
 │   │   └── project-rules.md          ← Project-level rules
 │   ├── architect/SKILL.md            ← Architect role definition
 │   ├── engineer/SKILL.md             ← Engineer role definition
+│   ├── tester/SKILL.md               ← Tester role definition
 │   ├── reviewer/SKILL.md             ← Reviewer role definition
 │   └── merge-coordinator/SKILL.md    ← Merge Coordinator role definition
 ├── tools/

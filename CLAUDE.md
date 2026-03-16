@@ -9,22 +9,25 @@ This project uses a multi-role AI team workflow to manage software development t
 Each AI session acts as a specific role (Architect, Engineer, Reviewer) with clear responsibilities.
 
 ## Roles
-- **Architect**: Plans, decomposes tasks, designs interfaces, reviews completed work
-- **Engineer**: Implements a single task on an isolated branch
-- **Reviewer**: Reviews code quality, consistency, and correctness
+- **Architect**: Plans, decomposes tasks, designs interfaces, assesses risks
+- **Engineer**: Implements a single task on an isolated branch, writes unit tests
+- **Tester**: Designs acceptance criteria and test cases, guides human through testing
+- **Reviewer**: Reviews code quality, test coverage, and correctness
 - **Merge Coordinator**: Handles branch merging and conflict resolution
 
 ## Workflow
 1. `/architect` - Create task decomposition and plan
 2. `/engineer [task-id]` - Implement a specific task on a new branch
-3. `/reviewer [task-id]` - Review completed work
-4. `/merge-coordinator [task-id]` - Merge approved work
+3. `/tester [task-id]` - Design test cases and guide human testing
+4. `/reviewer [task-id]` - Review code and test quality
+5. `/merge-coordinator [task-id]` - Merge approved work
 
 ## Task File Convention
 - All tasks are stored in `tasks/` directory
 - Global state is tracked in `tasks/PROJECT_STATE.md`
 - Each task follows the template in `tasks/templates/task-template.md`
-- Task status flow: `pending` -> `in_progress` -> `review` -> `approved` / `changes_requested` -> `done`
+- Task status flow: `pending` -> `in_progress` -> `review` -> `testing` -> `approved` / `changes_requested` -> `done`
+- Test logs are stored as `tasks/task-XXX-test-log.md`
 
 ## Git Convention
 - Main branch: `main` (stable, merged code only)

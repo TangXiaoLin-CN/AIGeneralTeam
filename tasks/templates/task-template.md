@@ -10,6 +10,7 @@
 - **updated**: [date]
 - **assignee**: [员工昵称, filled when engineer starts]
 - **reviewer**: [员工昵称, filled when reviewer starts]
+- **tester**: [员工昵称, filled when tester starts]
 
 ## Context
 <!-- WHY this task exists. What problem does it solve? How does it fit into the bigger picture? -->
@@ -32,6 +33,11 @@
 // Define the interface/API that this task must implement
 ```
 
+## Risk Assessment
+<!-- Filled by Architect: potential risks and unfamiliar domains -->
+- **领域风险**: [是否涉及团队不熟悉的技术领域？如 shader、网络协议等]
+- **备选方案**: [如果主方案卡住，可以考虑的替代方案]
+
 ## References
 <!-- Files the engineer should read before starting. Keep this minimal and precise. -->
 - `path/to/file1` - reason to read this
@@ -53,8 +59,19 @@ Work on branch feature/task-XXX.
 <!-- End with: — By [昵称]。「[个性词语]」 -->
 
 
+## Acceptance Criteria
+<!-- Filled by Tester: observable, actionable test cases for human verification -->
+<!-- Each criterion must be understandable by a non-expert -->
+
+
+## Test Feedback
+<!-- Filled by Tester: test results, failure descriptions, suggested fix directions -->
+<!-- Test log details: tasks/task-XXX-test-log.md -->
+<!-- End with: — By [昵称]。「[个性词语]」 -->
+
+
 ## Review Comments
-<!-- Filled by Reviewer: assessment, issues found, verdict -->
+<!-- Filled by Reviewer: code quality, test coverage, architecture compliance -->
 <!-- End with: — By [昵称]。「[个性词语]」 -->
 
 

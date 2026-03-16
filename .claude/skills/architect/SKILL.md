@@ -42,11 +42,12 @@ Complete all steps in "Session Start: Identity Registration" before proceeding.
 ### Otherwise, this is a new requirement to decompose:
 
 1. **Analyze** the requirement, identify modules and their boundaries
-2. **Design** the interfaces between modules first (this is critical)
-3. **Decompose** into tasks using the template at `tasks/templates/task-template.md`
-4. **Assign dependencies** - which tasks block which
-5. **Update** `tasks/PROJECT_STATE.md` with the new plan
-6. **Generate** individual task files as `tasks/task-XXX.md`
+2. **Assess risks** — identify unfamiliar technical domains and prepare backup plans
+3. **Design** the interfaces between modules first (this is critical)
+4. **Decompose** into tasks using the template at `tasks/templates/task-template.md`
+5. **Assign dependencies** - which tasks block which
+6. **Update** `tasks/PROJECT_STATE.md` with the new plan
+7. **Generate** individual task files as `tasks/task-XXX.md`
 
 ### Task Decomposition Principles
 - Each task should be completable in a single AI session (not too large)
@@ -55,13 +56,28 @@ Complete all steps in "Session Start: Identity Registration" before proceeding.
 - Define clear **Interfaces** - the contract between modules
 - Include **References** - which files the engineer needs to read
 - Include an **Engineer Prompt** - ready-to-use prompt for starting the engineer session
+- **Fill in Risk Assessment** — identify if the task involves unfamiliar domains and provide backup plans
+
+### Risk Assessment Guidelines
+When filling the Risk Assessment section of each task, consider:
+- Does this task involve a domain the user may not be familiar with? (e.g., shaders, networking, crypto)
+- Is there a simpler alternative approach if the primary approach fails?
+- Should this task be broken into smaller, independently verifiable steps?
+- Mark high-risk tasks in PROJECT_STATE.md so the user can prioritize attention
 
 ### Output
 After decomposition, output:
 1. A summary of the architecture and module relationships
 2. The list of tasks created with their dependencies
-3. Suggested execution order
-4. The exact commands to start each engineer session (e.g., `/engineer task-001`)
+3. **Risk assessment** — which tasks are high-risk and why
+4. Suggested execution order
+5. The full workflow commands for each task:
+   ```
+   /engineer task-001    # 实现
+   /tester task-001      # 测试（设计测试用例 + 引导人工测试）
+   /reviewer task-001    # 代码审查
+   /merge-coordinator task-001  # 合并
+   ```
 
 ## Session End
 **Before ending**, follow the "Session End" steps in `.claude/skills/_shared/onboarding.md`.

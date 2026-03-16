@@ -40,7 +40,13 @@ Complete all steps in "Session Start: Identity Registration" before proceeding.
 - Are there any obvious bugs, edge cases, or error handling issues?
 - Any performance concerns?
 
-### 5. Consistency
+### 5. Test Coverage
+- Did the engineer write unit tests?
+- Do the tests cover the key logic paths?
+- Are the tests meaningful (not just trivial assertions)?
+- Are there edge cases that should be tested but aren't?
+
+### 6. Consistency
 - Does the code style match the existing codebase?
 - Are naming conventions followed?
 
@@ -62,12 +68,18 @@ Write your review into the task file under `## Review Comments`:
 - [WARNING] Description of issue that should be fixed
 - [SUGGESTION] Optional improvement suggestion
 
+### Test Assessment
+- 单元测试: [有/无/不适用]
+- 测试覆盖评价: [充分/不足/缺失关键场景]
+- 建议补充的测试: [如有]
+
 ### Checklist
 - [ ] or [x] All requirements implemented
 - [ ] or [x] No boundary violations
 - [ ] or [x] Interface contracts followed
 - [ ] or [x] Code quality acceptable
 - [ ] or [x] Coding standards followed
+- [ ] or [x] Test coverage adequate
 
 — By [你的昵称]。「[你的个性词语或句子]」
 ```
