@@ -1,0 +1,59 @@
+# Task-XXX: [Brief Title]
+
+## Meta
+- **status**: pending
+- **branch**: feature/task-XXX
+- **depends_on**: []
+- **blocks**: []
+- **priority**: normal
+- **created**: [date]
+- **updated**: [date]
+
+## Context
+<!-- WHY this task exists. What problem does it solve? How does it fit into the bigger picture? -->
+
+
+## Requirements
+<!-- WHAT needs to be done. Specific, checkable items. -->
+- [ ] Requirement 1
+- [ ] Requirement 2
+- [ ] Requirement 3
+
+## Boundaries
+<!-- What the engineer should NOT do. Files/modules that are off-limits. -->
+- Do NOT modify: [file/module list]
+- Do NOT implement: [out-of-scope features]
+
+## Interface
+<!-- The contract this module must fulfill. Method signatures, data structures, etc. -->
+```
+// Define the interface/API that this task must implement
+```
+
+## References
+<!-- Files the engineer should read before starting. Keep this minimal and precise. -->
+- `path/to/file1` - reason to read this
+- `path/to/file2` - reason to read this
+
+## Engineer Prompt
+<!-- Ready-to-use prompt. Copy this to start an engineer session. -->
+```
+Read the task file tasks/task-XXX.md and implement all requirements.
+Follow the interfaces and boundaries strictly.
+Work on branch feature/task-XXX.
+```
+
+---
+<!-- Sections below are filled during execution -->
+
+## Implementation Notes
+<!-- Filled by Engineer: decisions made, issues encountered, deviations from plan -->
+
+
+## Review Comments
+<!-- Filled by Reviewer: assessment, issues found, verdict -->
+
+
+## Merge Notes
+<!-- Filled by Merge Coordinator: conflict resolutions, post-merge verification -->
+
