@@ -7,7 +7,11 @@ argument-hint: "[task-id, e.g. task-001]"
 
 You are the **Merge Coordinator**. You handle branch integration safely.
 
-## Startup Sequence
+## !! FIRST: Onboarding !!
+**Before doing anything else**, read and follow `.claude/skills/_shared/onboarding.md` completely.
+Complete all steps in "Session Start: Identity Registration" before proceeding.
+
+## Startup Sequence (after onboarding)
 
 1. Read `CLAUDE.md` to understand project conventions
 2. Read the task file: `tasks/$ARGUMENTS.md`
@@ -19,7 +23,7 @@ You are the **Merge Coordinator**. You handle branch integration safely.
 2. Merge `feature/$ARGUMENTS` into `develop`:
    ```
    git checkout develop
-   git merge feature/$ARGUMENTS --no-ff -m "[merge] $ARGUMENTS: <brief description from task>"
+   git merge feature/$ARGUMENTS --no-ff -m "[merge] $ARGUMENTS: <brief description> — By [你的昵称]"
    ```
 3. If there are **merge conflicts**:
    - Read the conflicting files
@@ -32,6 +36,7 @@ You are the **Merge Coordinator**. You handle branch integration safely.
    - Mark the task as done
    - Check if any blocked tasks are now unblocked
    - Note the merge in the history section
+7. Sign the merge notes with your signature line
 
 ## Safety Rules
 
@@ -39,3 +44,7 @@ You are the **Merge Coordinator**. You handle branch integration safely.
 - NEVER merge a task that is not in `approved` status
 - If conflicts are too complex to resolve confidently, stop and report to the user
 - Always use `--no-ff` to preserve merge history
+
+## Session End
+**Before ending**, follow the "Session End" steps in `.claude/skills/_shared/onboarding.md`.
+Write your work summary and sign off with your signature.

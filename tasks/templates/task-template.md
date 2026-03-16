@@ -8,6 +8,8 @@
 - **priority**: normal
 - **created**: [date]
 - **updated**: [date]
+- **assignee**: [员工昵称, filled when engineer starts]
+- **reviewer**: [员工昵称, filled when reviewer starts]
 
 ## Context
 <!-- WHY this task exists. What problem does it solve? How does it fit into the bigger picture? -->
@@ -48,12 +50,20 @@ Work on branch feature/task-XXX.
 
 ## Implementation Notes
 <!-- Filled by Engineer: decisions made, issues encountered, deviations from plan -->
+<!-- End with: — By [昵称]。「[个性词语]」 -->
 
 
 ## Review Comments
 <!-- Filled by Reviewer: assessment, issues found, verdict -->
+<!-- End with: — By [昵称]。「[个性词语]」 -->
 
 
 ## Merge Notes
 <!-- Filled by Merge Coordinator: conflict resolutions, post-merge verification -->
+<!-- End with: — By [昵称]。「[个性词语]」 -->
 
+## Staff History
+<!-- Chronological record of all employees who worked on this task -->
+| Employee | Role | Action | Date |
+|----------|------|--------|------|
+| - | - | - | - |
