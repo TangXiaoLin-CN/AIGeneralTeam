@@ -16,7 +16,7 @@ Complete all steps in "Session Start: Identity Registration" before proceeding.
 1. Read `CLAUDE.md` to understand project conventions
 2. Read the task file: `tasks/$ARGUMENTS.md`
 3. Verify the task status is `review`. If not, stop and report.
-4. Read the engineer's work summary in `staff/[engineer昵称]/work-summary.md` if available
+4. Check `staffList.json` to find who engineered this task; read their `staff/[昵称]/work-summary.md` if available
 5. Read the diff of the feature branch: run `git diff develop...feature/$ARGUMENTS`
 6. Read the full content of all changed files
 
@@ -79,4 +79,4 @@ Write your review into the task file under `## Review Comments`:
 
 ## Session End
 **Before ending**, follow the "Session End" steps in `.claude/skills/_shared/onboarding.md`.
-Write your work summary and sign off with your signature.
+Sign off with your signature.

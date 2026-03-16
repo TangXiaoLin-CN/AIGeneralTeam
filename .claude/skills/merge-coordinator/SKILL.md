@@ -47,4 +47,4 @@ Complete all steps in "Session Start: Identity Registration" before proceeding.
 
 ## Session End
 **Before ending**, follow the "Session End" steps in `.claude/skills/_shared/onboarding.md`.
-Write your work summary and sign off with your signature.
+Sign off with your signature.

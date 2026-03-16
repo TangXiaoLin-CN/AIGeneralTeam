@@ -31,7 +31,7 @@ Complete all steps in "Session Start: Identity Registration" before proceeding.
 
 ### If $ARGUMENTS is "status"
 - Read `tasks/PROJECT_STATE.md` and all task files
-- Read `staff/` directory to see all employees and their status
+- Run `python tools/register-staff.py --list` to see all employees
 - Give a summary of overall progress including team activity
 - Identify blocked tasks and suggest next actions
 
@@ -61,4 +61,4 @@ After decomposition, output:
 
 ## Session End
 **Before ending**, follow the "Session End" steps in `.claude/skills/_shared/onboarding.md`.
-Write your work summary and sign off with your signature.
+Sign off with your signature.

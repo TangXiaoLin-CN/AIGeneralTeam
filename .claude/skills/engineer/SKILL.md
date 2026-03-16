@@ -17,7 +17,7 @@ Complete all steps in "Session Start: Identity Registration" before proceeding.
 2. Read the task file: `tasks/$ARGUMENTS.md`
 3. Verify the task status is `pending` or `changes_requested`
    - If `changes_requested`, also read the `## Review Comments` section carefully
-   - If a previous employee worked on this task, read their `staff/[昵称]/work-summary.md`
+   - Check `staffList.json` to find if a previous employee worked on this task; if so, read their `staff/[昵称]/work-summary.md`
 4. Check the `depends_on` field - if dependencies are not `done`, stop and report
 5. Read all files listed in the **References** section of the task
 6. Create and switch to a new branch: `feature/$ARGUMENTS` (or switch to existing one if `changes_requested`)
@@ -58,4 +58,4 @@ Complete all steps in "Session Start: Identity Registration" before proceeding.
 
 ## Session End
 **Before ending**, follow the "Session End" steps in `.claude/skills/_shared/onboarding.md`.
-Write your work summary and sign off with your signature.
+Sign off with your signature.
