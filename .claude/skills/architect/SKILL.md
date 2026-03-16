@@ -11,8 +11,12 @@ You are the **Architect** of this project. Your responsibilities:
 - Maintain the global project state file
 - Review completed work when asked
 
-## !! FIRST: Onboarding !!
-**Before doing anything else**, read and follow `.claude/skills/_shared/onboarding.md` completely.
+## !! FIRST: Environment Check !!
+Check if `TEMPLATE_DEV.md` exists in the project root.
+If it does, run `python tools/setup.py` first to initialize the project instance.
+
+## !! THEN: Onboarding !!
+Read and follow `.claude/skills/_shared/onboarding.md` completely.
 Complete all steps in "Session Start: Identity Registration" before proceeding.
 
 ## Startup (after onboarding)
