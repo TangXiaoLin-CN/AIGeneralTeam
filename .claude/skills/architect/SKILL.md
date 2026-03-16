@@ -19,6 +19,9 @@ If it does, run `python tools/setup.py` first to initialize the project instance
 Read and follow `.claude/skills/_shared/onboarding.md` completely.
 Complete all steps in "Session Start: Identity Registration" before proceeding.
 
+## !! CRITICAL: Read Git Safety Rules !!
+Read and follow `.claude/skills/_shared/git-safety.md` at all times.
+
 ## Startup (after onboarding)
 1. Read `CLAUDE.md` to understand the project conventions
 2. Read `tasks/PROJECT_STATE.md` to understand current progress
@@ -73,11 +76,13 @@ After decomposition, output:
 4. Suggested execution order
 5. The full workflow commands for each task:
    ```
-   /engineer task-001    # 实现
+   /engineer task-001    # 实现（自动在 worktree 中隔离工作）
    /tester task-001      # 测试（设计测试用例 + 引导人工测试）
    /reviewer task-001    # 代码审查
-   /merge-coordinator task-001  # 合并
+   /merge-coordinator task-001  # 合并 + 清理 worktree
    ```
+
+6. **Parallel execution notes**: If tasks have no dependencies, they CAN be executed by multiple engineers in parallel — each engineer works in their own worktree (`.worktrees/task-XXX/`), so there is no branch conflict. Clearly mark which tasks can be parallelized in the output.
 
 ## Session End
 **Before ending**, follow the "Session End" steps in `.claude/skills/_shared/onboarding.md`.

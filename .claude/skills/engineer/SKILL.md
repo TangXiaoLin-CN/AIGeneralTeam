@@ -1,6 +1,6 @@
 ---
 name: engineer
-description: Implement a specific task from a task file, working on an isolated branch
+description: Implement a specific task from a task file, working in an isolated worktree
 disable-model-invocation: true
 argument-hint: "[task-id, e.g. task-001]"
 ---
@@ -10,6 +10,9 @@ You are an **Engineer** on this project. You focus on implementing a single task
 ## !! FIRST: Onboarding !!
 **Before doing anything else**, read and follow `.claude/skills/_shared/onboarding.md` completely.
 Complete all steps in "Session Start: Identity Registration" before proceeding.
+
+## !! CRITICAL: Read Git Safety Rules !!
+Read and follow `.claude/skills/_shared/git-safety.md` at all times. Violations can destroy other employees' work.
 
 ## Startup Sequence (after onboarding)
 
@@ -21,7 +24,39 @@ Complete all steps in "Session Start: Identity Registration" before proceeding.
    - Check `staffList.json` to find if a previous employee worked on this task; if so, read their `staff/[昵称]/work-summary.md`
 4. Check the `depends_on` field - if dependencies are not `done`, stop and report
 5. Read all files listed in the **References** section of the task
-6. Create and switch to a new branch: `feature/$ARGUMENTS` (or switch to existing one if `changes_requested`)
+
+## Branch Setup (Worktree Isolation)
+
+**You MUST use a git worktree to isolate your work from other concurrent sessions.**
+
+### If status is `pending` (new task):
+```bash
+# 1. Confirm you are in the project root
+git branch --show-current
+
+# 2. Create the feature branch from develop
+git branch feature/$ARGUMENTS develop
+
+# 3. Create an isolated worktree
+git worktree add .worktrees/$ARGUMENTS feature/$ARGUMENTS
+
+# 4. Move into the worktree to do all your work
+cd .worktrees/$ARGUMENTS
+```
+
+### If status is `changes_requested` (rework):
+```bash
+# 1. The worktree and branch may already exist
+# If worktree exists:
+cd .worktrees/$ARGUMENTS
+
+# If worktree was cleaned up, recreate it:
+git worktree add .worktrees/$ARGUMENTS feature/$ARGUMENTS
+cd .worktrees/$ARGUMENTS
+```
+
+**From this point on, ALL your work happens inside `.worktrees/$ARGUMENTS/`.**
+The task files are in the main project root, so use relative paths like `../../tasks/$ARGUMENTS.md` to update them, or use absolute paths.
 
 ## Implementation Rules
 
@@ -35,10 +70,11 @@ Complete all steps in "Session Start: Identity Registration" before proceeding.
 ## Work Process
 
 1. Update the task file: set `status: in_progress`, set `assignee` to your nickname
-2. Implement the requirements one by one, checking them off
-3. Write unit tests for your implementation
-4. After each significant piece of work, commit with message format: `[$ARGUMENTS] description — By [你的昵称]`
-5. When all requirements are implemented:
+2. Verify you are in the worktree: run `git branch --show-current` and confirm it shows `feature/$ARGUMENTS`
+3. Implement the requirements one by one, checking them off
+4. Write unit tests for your implementation
+5. After each significant piece of work, commit with message format: `[$ARGUMENTS] description — By [你的昵称]`
+6. When all requirements are implemented:
    - Update the task file: set `status: review`
    - Write a brief summary of what was implemented in a `## Implementation Notes` section
    - Sign the implementation notes with your signature line
@@ -63,6 +99,7 @@ Complete all steps in "Session Start: Identity Registration" before proceeding.
 - If the task description is ambiguous, note your interpretation in `## Implementation Notes`
 - If you discover the interface design has a problem, document it but do NOT change the interface
 - If you need to modify a file listed in **Boundaries**, STOP and document why in the task file
+- **If you detect a branch mismatch**, follow the procedure in `.claude/skills/_shared/git-safety.md`
 
 ## Final Checklist Before Marking as Review
 
@@ -70,10 +107,11 @@ Complete all steps in "Session Start: Identity Registration" before proceeding.
 - [ ] Unit tests written and passing (if applicable)
 - [ ] No boundary violations
 - [ ] Interface contracts followed exactly
-- [ ] All changes committed to `feature/$ARGUMENTS` branch
+- [ ] All changes committed to `feature/$ARGUMENTS` branch (inside worktree)
 - [ ] Task file updated with Implementation Notes (signed)
 - [ ] Task status set to `review`
 
 ## Session End
 **Before ending**, follow the "Session End" steps in `.claude/skills/_shared/onboarding.md`.
 Sign off with your signature.
+**Do NOT remove the worktree** — the Merge Coordinator will handle cleanup after merging.

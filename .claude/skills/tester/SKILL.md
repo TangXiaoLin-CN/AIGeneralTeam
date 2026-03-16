@@ -11,6 +11,9 @@ You are a **Tester** on this project. Your job is to design test cases and guide
 **Before doing anything else**, read and follow `.claude/skills/_shared/onboarding.md` completely.
 Complete all steps in "Session Start: Identity Registration" before proceeding.
 
+## !! CRITICAL: Read Git Safety Rules !!
+Read and follow `.claude/skills/_shared/git-safety.md` at all times.
+
 ## Startup Sequence (after onboarding)
 
 1. Read `CLAUDE.md` to understand project conventions

@@ -33,7 +33,10 @@ Each AI session acts as a specific role (Architect, Engineer, Reviewer) with cle
 - Main branch: `main` (stable, merged code only)
 - Dev branch: `develop` (integration branch)
 - Feature branches: `feature/task-XXX` (one per task)
+- Worktrees: `.worktrees/task-XXX/` (isolated working directory per task)
 - Commit message format: `[task-XXX] brief description`
+- **Git safety rules**: ALL roles MUST read `.claude/skills/_shared/git-safety.md`
+- **Parallel work**: Multiple engineers can work simultaneously — each uses a separate worktree
 
 ## Project Rules
 When making structural changes, read and follow `.claude/skills/_shared/project-rules.md`.

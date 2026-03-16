@@ -11,3 +11,10 @@ Desktop.ini
 
 # Claude Code local state (do not commit personal memory)
 .claude/memory/
+
+# Git worktrees (each engineer works in an isolated worktree)
+.worktrees/
+
+# Python
+__pycache__/
+*.pyc
