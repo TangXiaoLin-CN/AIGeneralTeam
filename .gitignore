@@ -15,6 +15,12 @@ Desktop.ini
 # Git worktrees (each engineer works in an isolated worktree)
 .worktrees/
 
+# Staff runtime state (local only, not version controlled)
+# Traceability is maintained through task files (assignee, Staff History, signatures)
+staffList.json
+staff/*
+!staff/README.md
+
 # Python
 __pycache__/
 *.pyc
