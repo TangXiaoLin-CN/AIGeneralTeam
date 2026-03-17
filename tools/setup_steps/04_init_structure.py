@@ -12,6 +12,7 @@ REQUIRED_DIRS = [
     "tasks/templates",
     "tools",
     "docs",
+    "tests",
 ]
 
 
