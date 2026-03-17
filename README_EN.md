@@ -89,11 +89,18 @@ GeneralAITeam/
 │   └── merge-coordinator/SKILL.md    ← Merge Coordinator role definition
 ├── tools/
 │   ├── setup.py                      ← First-time environment setup
-│   └── register-staff.py             ← Staff registration tool
+│   ├── register-staff.py             ← Staff registration tool
+│   ├── denoise_md.py                 ← Conversation log denoiser
+│   ├── export_conversation.py        ← Session export tool
+│   ├── test_denoise.py               ← Denoiser integration test
+│   └── session-end-log.py            ← Session-end auto-logging script
 ├── tasks/
 │   ├── PROJECT_STATE.md              ← Global status board
 │   └── templates/task-template.md    ← Standardized task template
 ├── staff/                            ← Staff work records
+├── tests/
+│   ├── test_denoise_md.py            ← Denoiser unit tests
+│   └── test_export_conversation.py   ← Export script unit tests
 ├── staffList.json                    ← Staff registry
 └── docs/WORKFLOW_GUIDE.md            ← Usage guide
 ```
