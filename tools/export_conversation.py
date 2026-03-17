@@ -193,15 +193,16 @@ def export_session(session_id: str, staff_name: str,
             print(f"[WARN] Denoise script not found: {denoise_script}")
             print(f"[INFO] Skipping denoise. It may not be implemented yet (task-001).")
         else:
+            denoise_output = os.path.join(staff_folder, "conversation_denoised.md")
             print(f"[INFO] Running denoise on {md_output}...")
             denoise_result = subprocess.run(
-                [sys.executable, denoise_script, md_output, "-o", md_output],
+                [sys.executable, denoise_script, md_output, "-o", denoise_output],
                 capture_output=True, text=True
             )
             if denoise_result.returncode != 0:
                 print(f"[WARN] Denoise failed: {denoise_result.stderr.strip()}")
             else:
-                print(f"[OK] Denoise completed.")
+                print(f"[OK] Denoise completed: {denoise_output}")
 
     return md_output
 
