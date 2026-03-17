@@ -43,9 +43,15 @@ When your task is complete or you are asked to stop:
 2. **Sign off** with your signature:
    > By [你的昵称]。「[你的个性词语或句子]」
 
+3. **对话留痕（自动）**：会话结束时，session-end hook 会自动执行导出 + 降噪，生成以下文件到 `staff/[你的昵称]/`：
+   - `conversation.md` / `conversation.html` — 完整对话记录（第一层留痕）
+   - `conversation_denoised.md` — 降噪后的对话（第二层留痕）
+
+   你无需手动执行导出命令。详见 `docs/WORKFLOW_GUIDE.md` 的「留痕策略」章节。
+
 Note: Do NOT write a work summary by default. Only write `staff/[你的昵称]/work-summary.md` when:
 - The user explicitly asks you to summarize
-- You are handing off unfinished work to another employee
+- You are handing off unfinished work to another employee — 此时上下文还在，总结质量最高（第三层留痕）
 - You sense your context is getting tight and want to preserve key information proactively
 
 ## Handoff Protocol
@@ -53,6 +59,8 @@ Note: Do NOT write a work summary by default. Only write `staff/[你的昵称]/w
 When a new employee needs to continue the work of a previous employee:
 
 1. Read the relevant task file in `tasks/` for requirements and current status
-2. If a previous employee's `staff/[前任昵称]/work-summary.md` exists, read it
-3. If more detail is needed, check `staff/[前任昵称]/` for denoised or raw conversation logs
-4. Check `staffList.json` to see who worked on what
+2. Check `staffList.json` to see who worked on what
+3. Read previous employee's materials in `staff/[前任昵称]/`, **by priority**:
+   - `work-summary.md` — 首选（结构化、简洁、可操作）
+   - `conversation_denoised.md` — 需要细节时（降噪后的对话，可读性好）
+   - `conversation.md` — 最后手段（完整原始记录，噪音多）
