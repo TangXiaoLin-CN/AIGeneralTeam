@@ -230,20 +230,67 @@ python tools/denoise_md.py input.md -o output.md
 - **用户明确要求时** → AI 写工作总结
 - **事后追溯** → 查看原始记录（第一层）或降噪记录（第二层）
 
-#### 自动化建议
+#### 自动化：Hook 自动留痕
 
-可通过 Claude Code 的 hook 机制在会话结束时自动触发导出和降噪：
-```jsonc
-// .claude/settings.json
+项目支持通过 Claude Code 的 **Stop hook** 在每次 AI 完成回复时自动导出并降噪对话记录。脚本内置去重逻辑（默认 5 分钟间隔），不会造成性能问题。
+
+**工作原理：**
+1. Claude Code 的 `Stop` 事件在 AI 完成每次回复时触发
+2. `tools/session-end-log.py` 被自动调用
+3. 脚本读取 `staffList.json` 找到所有 `status=active` 的员工
+4. 对每位活跃员工调用 `export_conversation.py --latest --staff <name> --denoise`
+5. 去重机制：同一员工 5 分钟内不会重复导出
+
+**安装 hook（推荐通过 setup）：**
+```bash
+python tools/setup.py
+```
+setup 会自动安装 hook。也可以单独安装：
+```bash
+python tools/setup_steps/05_install_hooks.py
+```
+
+**卸载 hook：**
+```bash
+python tools/setup_steps/05_install_hooks.py --uninstall
+```
+
+**手动运行自动留痕脚本：**
+```bash
+python tools/session-end-log.py [--project <path>]
+```
+
+**退出码说明：**
+
+| 退出码 | 含义 |
+|--------|------|
+| 0 | 成功导出，或已跳过（去重） |
+| 1 | 无活跃员工 |
+| 2 | 导出失败 |
+
+**手动配置 hook（如不使用 setup）：**
+
+在 `.claude/settings.json` 中添加：
+```json
 {
   "hooks": {
-    "PostToolUse": [
-      // 配置导出和降噪的自动化 hook
+    "Stop": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/tools/session-end-log.py\" --project \"$CLAUDE_PROJECT_DIR\"",
+            "timeout": 120
+          }
+        ]
+      }
     ]
   }
 }
 ```
-具体 hook 配置请参考项目的 `.claude/settings.json` 示例。
+
+> **注意**：Hook 配置是可选的。不启用 hook 时，仍可手动运行 `session-end-log.py` 或直接使用 `export_conversation.py`。
 
 ### 完整交接流程
 
@@ -292,4 +339,7 @@ python tools/denoise_md.py input.md -o output.md
 | 导出最新会话 | `python tools/export_conversation.py --latest --staff <昵称>` |
 | 导出并降噪 | `python tools/export_conversation.py --latest --staff <昵称> --denoise` |
 | 降噪 MD 文件 | `python tools/denoise_md.py <input.md> [-o <output.md>]` |
+| 自动留痕（手动触发） | `python tools/session-end-log.py [--project <path>]` |
+| 安装 hook | `python tools/setup_steps/05_install_hooks.py [--project <path>]` |
+| 卸载 hook | `python tools/setup_steps/05_install_hooks.py --uninstall` |
 | 运行降噪测试 | `python tools/test_denoise.py` |
