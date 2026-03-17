@@ -89,11 +89,18 @@ GeneralAITeam/
 │   └── merge-coordinator/SKILL.md    ← 合并协调员角色定义
 ├── tools/
 │   ├── setup.py                      ← 首次环境配置
-│   └── register-staff.py             ← 员工注册工具
+│   ├── register-staff.py             ← 员工注册工具
+│   ├── denoise_md.py                 ← 对话记录降噪脚本
+│   ├── export_conversation.py        ← 会话导出工具
+│   ├── test_denoise.py               ← 降噪集成测试
+│   └── session-end-log.py            ← 会话结束自动留痕脚本
 ├── tasks/
 │   ├── PROJECT_STATE.md              ← 全局状态看板
 │   └── templates/task-template.md    ← 标准化任务模板
 ├── staff/                            ← 员工工作留痕
+├── tests/
+│   ├── test_denoise_md.py            ← 降噪脚本单元测试
+│   └── test_export_conversation.py   ← 导出脚本单元测试
 ├── staffList.json                    ← 员工注册表
 └── docs/WORKFLOW_GUIDE.md            ← 使用指南
 ```
