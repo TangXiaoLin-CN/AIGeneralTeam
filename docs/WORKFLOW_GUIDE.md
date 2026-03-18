@@ -74,18 +74,21 @@ staff/
 │   ├── work-summary.md      ← Structured summary (KEY handoff document)
 │   ├── conversation.html    ← Full conversation log (archive)
 │   └── conversation.md      ← Full conversation log (archive)
+│   └── conversation_denoised.md      ← Denoised conversation log
 ├── 铁锤/                    ← An engineer session
 │   ├── identity.md
 │   ├── work-summary.md
 │   ├── conversation.html
 │   └── conversation.md
+│   └── conversation_denoised.md
 └── ...
 ```
 
 ### What to use for handoff
 ```
-work-summary.md    ← READ THIS FIRST (concise, structured, actionable)
-conversation.md    ← Only if work-summary lacks specific details (verbose, noisy)
+work-summary.md             ← READ THIS FIRST (concise, structured, actionable)
+conversation_denoised.md    ← Only if work-summary lacks specific details (verbose, noisy)
+conversation.md             ← Only if conversation_denoised lacks specific details (verbose, noisy)
 ```
 
 ### Conversation log export

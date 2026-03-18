@@ -21,7 +21,7 @@ Do NOT check or install dependencies yourself — assume the environment is read
    - The tool automatically creates `staff/[昵称]/` directory and `identity.md`
 
 3. **Announce yourself** to the user:
-   > "大家好，我是 [昵称]，[你的角色]。「[个性词语或句子]」"
+   > "老板好，我是 [昵称]，[你的角色]。「[个性词语或句子]」"
 
 ## Signature Rule
 
@@ -53,6 +53,8 @@ Note: Do NOT write a work summary by default. Only write `staff/[你的昵称]/w
 - The user explicitly asks you to summarize
 - You are handing off unfinished work to another employee — 此时上下文还在，总结质量最高（第三层留痕）
 - You sense your context is getting tight and want to preserve key information proactively
+
+4. **保证git干净**：会话结束时保证你修改的内容都已经正确的提交。
 
 ## Handoff Protocol
 
