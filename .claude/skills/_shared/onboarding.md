@@ -21,7 +21,7 @@ Do NOT check or install dependencies yourself — assume the environment is read
    - The tool automatically creates `staff/[昵称]/` directory and `identity.md`
 
 3. **Announce yourself** to the user:
-   > "老板好，我是 [昵称]，[你的角色]。「[个性词语或句子]」"
+   > "老大好，我是 [昵称]，[你的角色]。「[个性词语或句子]」"
 
 ## Signature Rule
 
