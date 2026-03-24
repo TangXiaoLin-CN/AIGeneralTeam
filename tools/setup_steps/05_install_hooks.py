@@ -1,14 +1,12 @@
 """
-Step: Install git hooks and Claude Code hooks.
+Step: Install git hooks.
+CodeBuddy version: Only git hooks are installed.
+Claude Code Stop hook is NOT supported in CodeBuddy — session logging is manual.
 - Git hooks: copies hook scripts from tools/git-hooks/ to .git/hooks/.
-- Claude Code hooks: configures Stop hook in .claude/settings.json for
-  auto session-end logging (export + denoise).
 """
 
-import json
 import os
 import stat
-import shutil
 import subprocess
 import sys
 
@@ -17,21 +15,9 @@ GIT_HOOKS = {
     "commit-msg": "commit-msg.py",
 }
 
-CLAUDE_HOOK_EVENT = "Stop"
-CLAUDE_HOOK_CONFIG = {
-    "matcher": "",
-    "hooks": [
-        {
-            "type": "command",
-            "command": 'python "$CLAUDE_PROJECT_DIR/tools/session-end-log.py" --project "$CLAUDE_PROJECT_DIR"',
-            "timeout": 120,
-        }
-    ],
-}
-
 
 def should_run(project_root):
-    """Always run — git hooks need .git, Claude hooks always apply."""
+    """Always run — git hooks need .git."""
     return True
 
 
@@ -79,112 +65,21 @@ def _install_git_hooks(project_root):
         print(f"[INSTALLED] git hook: {hook_name}")
 
 
-def _is_claude_hook_installed(settings):
-    """Check if the session-end-log hook is already in settings."""
-    hooks = settings.get("hooks", {})
-    for matcher_group in hooks.get(CLAUDE_HOOK_EVENT, []):
-        for hook in matcher_group.get("hooks", []):
-            if "session-end-log" in hook.get("command", ""):
-                return True
-    return False
-
-
-def _install_claude_hooks(project_root):
-    """Install Claude Code Stop hook for auto session-end logging."""
-    # Only install if session-end-log.py exists
-    script_path = os.path.join(project_root, "tools", "session-end-log.py")
-    if not os.path.isfile(script_path):
-        print("[SKIP] tools/session-end-log.py not found — skipping Claude hooks")
-        return
-
-    settings_path = os.path.join(project_root, ".claude", "settings.json")
-
-    # Load existing settings
-    settings = {}
-    if os.path.isfile(settings_path):
-        try:
-            with open(settings_path, "r", encoding="utf-8") as f:
-                settings = json.load(f)
-        except (json.JSONDecodeError, IOError):
-            pass
-
-    if _is_claude_hook_installed(settings):
-        print("[OK] Claude Code session-end-log hook already installed")
-        return
-
-    if "hooks" not in settings:
-        settings["hooks"] = {}
-    if CLAUDE_HOOK_EVENT not in settings["hooks"]:
-        settings["hooks"][CLAUDE_HOOK_EVENT] = []
-
-    settings["hooks"][CLAUDE_HOOK_EVENT].append(CLAUDE_HOOK_CONFIG)
-
-    os.makedirs(os.path.dirname(settings_path), exist_ok=True)
-    with open(settings_path, "w", encoding="utf-8") as f:
-        json.dump(settings, f, indent=2, ensure_ascii=False)
-        f.write("\n")
-
-    print(f"[INSTALLED] Claude Code hook: {CLAUDE_HOOK_EVENT} → session-end-log.py")
-
-
-def uninstall_claude_hooks(project_root):
-    """Remove the session-end-log hook from .claude/settings.json.
-
-    Can be called directly: python -c "from setup_steps import ...; ..."
-    or via: python tools/setup_steps/05_install_hooks.py --uninstall
-    """
-    settings_path = os.path.join(project_root, ".claude", "settings.json")
-    if not os.path.isfile(settings_path):
-        print("[OK] No settings.json — nothing to uninstall")
-        return
-
-    try:
-        with open(settings_path, "r", encoding="utf-8") as f:
-            settings = json.load(f)
-    except (json.JSONDecodeError, IOError):
-        return
-
-    if not _is_claude_hook_installed(settings):
-        print("[OK] Session-end-log hook not installed — nothing to remove")
-        return
-
-    stop_hooks = settings.get("hooks", {}).get(CLAUDE_HOOK_EVENT, [])
-    settings["hooks"][CLAUDE_HOOK_EVENT] = [
-        mg for mg in stop_hooks
-        if not any("session-end-log" in h.get("command", "") for h in mg.get("hooks", []))
-    ]
-    if not settings["hooks"][CLAUDE_HOOK_EVENT]:
-        del settings["hooks"][CLAUDE_HOOK_EVENT]
-    if not settings["hooks"]:
-        del settings["hooks"]
-
-    with open(settings_path, "w", encoding="utf-8") as f:
-        json.dump(settings, f, indent=2, ensure_ascii=False)
-        f.write("\n")
-
-    print(f"[REMOVED] Claude Code hook: {CLAUDE_HOOK_EVENT} → session-end-log.py")
-
-
 def run(project_root):
     print("## Installing hooks...")
-
     _install_git_hooks(project_root)
-    _install_claude_hooks(project_root)
+    print("[INFO] Note: CodeBuddy does not support automatic session-end hooks.")
+    print("[INFO] Please manually write work-summary.md at the end of each session.")
 
 
-# Allow standalone use: python tools/setup_steps/05_install_hooks.py [--uninstall]
+# Allow standalone use: python tools/setup_steps/05_install_hooks.py
 if __name__ == "__main__":
     import argparse
-    parser = argparse.ArgumentParser(description="Install/uninstall hooks.")
+    parser = argparse.ArgumentParser(description="Install git hooks.")
     parser.add_argument("--project", type=str, default=None)
-    parser.add_argument("--uninstall", action="store_true")
     args = parser.parse_args()
 
     root = args.project or os.path.dirname(os.path.dirname(
         os.path.dirname(os.path.abspath(__file__))
     ))
-
-    if args.uninstall:
-        uninstall_claude_hooks(root)
-    else:
-        run(root)
+    run(root)

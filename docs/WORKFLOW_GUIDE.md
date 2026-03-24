@@ -1,131 +1,145 @@
-# GeneralAITeam Workflow Guide
+# GeneralAITeam Workflow Guide（CodeBuddy 版）
+
+> 本文档为 CodeBuddy 适配版本。与 Claude Code 版本的主要差异：
+> - Skill 目录：`.codebuddy/skills/`（而非 `.claude/skills/`）
+> - 主配置文件：`CODEBUDDY.md`（而非 `CLAUDE.md`）
+> - 无自动会话导出：请在每次会话结束时手动写 `work-summary.md`
 
 ## Quick Start
 
-### 1. Start a new project
-Copy this template to your project directory, then customize:
-- `CLAUDE.md` - Add your project-specific coding standards
-- `tasks/PROJECT_STATE.md` - Fill in project name and description
+### 1. 新建项目
+将此模板复制到你的项目目录，然后自定义：
+- `CODEBUDDY.md` — 添加项目特定的编码规范
+- `tasks/PROJECT_STATE.md` — 填写项目名称和描述
 
-### 2. Plan the work
-```
-/architect "Your requirement description here"
-```
-The architect will:
-- Register as a staff member (create identity in `staff/`)
-- Analyze the requirement
-- Decompose into tasks
-- Create task files in `tasks/`
-- Update `PROJECT_STATE.md`
-- Write work summary before signing off
-
-### 3. Implement tasks
-Start a **new Claude session** for each task:
-```
-/engineer task-001
-```
-The engineer will:
-- Register as a staff member with a unique nickname
-- Read the task file and create a feature branch
-- Implement the requirements
-- Commit and mark for review
-- Write work summary for handoff
-
-### 4. Review completed work
-```
-/reviewer task-001
-```
-The reviewer will:
-- Register as a staff member
-- Read the engineer's work summary (not just the diff)
-- Check the code against requirements
-- Write review comments in the task file
-- Mark as `approved` or `changes_requested`
-
-### 5. Merge approved work
-```
-/merge-coordinator task-001
-```
-The coordinator will:
-- Register as a staff member
-- Merge the feature branch to develop
-- Resolve any conflicts
-- Update project state
-
-### 6. Check progress
-```
-/architect "status"
+### 2. 初始化环境
+```bash
+python tools/setup.py
 ```
 
-## Staff System
+### 3. 规划工作
+在 CodeBuddy 中激活 **architect** skill，提供需求描述。
 
-### How it works
-Every AI session creates a unique identity (2-5 character Chinese nickname) and registers in the `staff/` folder. This provides:
+Architect 会：
+- 注册为员工（在 `staff/` 中创建身份）
+- 分析需求
+- 拆分为任务
+- 在 `tasks/` 中创建任务文件
+- 更新 `PROJECT_STATE.md`
+- 会话结束前写工作总结
 
-- **Traceability**: Every action is signed, you know who did what
-- **Handoff**: When a new employee takes over, they read the previous employee's work summary
-- **Debugging**: If something went wrong, you can trace back to the specific session
+### 4. 实现任务
+为每个任务**开启新的 CodeBuddy 会话**，激活 **engineer** skill，提供 task-id。
 
-### Staff folder structure
+Engineer 会：
+- 注册为员工（唯一昵称）
+- 读取任务文件并创建 feature 分支
+- 实现需求
+- 提交并标记为 review
+- 写工作总结用于交接
+
+### 5. 审查完成的工作
+新会话，激活 **reviewer** skill，提供 task-id。
+
+Reviewer 会：
+- 注册为员工
+- 读取工程师的工作总结
+- 对照需求检查代码
+- 在任务文件中写审查意见
+- 标记为 `approved` 或 `changes_requested`
+
+### 6. 合并已批准的工作
+新会话，激活 **merge-coordinator** skill，提供 task-id。
+
+Coordinator 会：
+- 注册为员工
+- 将 feature 分支合并到 develop
+- 解决冲突
+- 更新项目状态
+
+### 7. 查看进度
+新会话，激活 **architect** skill，参数填 `status`。
+
+---
+
+## 如何在 CodeBuddy 中激活 Skill
+
+### 方法一：使用 CodeBuddy Skill 系统（推荐）
+1. 在对话框中输入 `/`
+2. 从弹出列表中选择对应的 skill（architect / engineer / tester / reviewer / merge-coordinator）
+3. 提供所需参数（需求描述 或 task-id）
+
+### 方法二：手动粘贴 Prompt（备用）
+如果 skill 系统不可用，直接将以下文件内容复制粘贴到新对话开头：
+- `.codebuddy/skills/architect/SKILL.md`
+- `.codebuddy/skills/engineer/SKILL.md`
+- `.codebuddy/skills/tester/SKILL.md`
+- `.codebuddy/skills/reviewer/SKILL.md`
+- `.codebuddy/skills/merge-coordinator/SKILL.md`
+
+---
+
+## Staff System（员工系统）
+
+### 工作原理
+每个 AI 会话创建唯一身份（2-5 字中文昵称）并注册到 `staff/` 文件夹。这提供了：
+
+- **可追溯性**：每个操作都有签名，知道是谁做的
+- **交接能力**：新员工接手时读取前任的工作总结
+- **调试能力**：出问题时可以追溯到具体会话
+
+### Staff 文件夹结构
 ```
 staff/
-├── 云舟/                    ← An architect session
-│   ├── identity.md          ← Who they are, what role
-│   ├── work-summary.md      ← Structured summary (KEY handoff document)
-│   ├── conversation.html    ← Full conversation log (archive)
-│   └── conversation.md      ← Full conversation log (archive)
-│   └── conversation_denoised.md      ← Denoised conversation log
-├── 铁锤/                    ← An engineer session
+├── 云舟/                    ← 某次 architect 会话
+│   ├── identity.md          ← 身份信息（角色、格言、任务、状态）
+│   └── work-summary.md      ← 工作总结（交接核心文档）
+├── 铁锤/                    ← 某次 engineer 会话
 │   ├── identity.md
-│   ├── work-summary.md
-│   ├── conversation.html
-│   └── conversation.md
-│   └── conversation_denoised.md
+│   └── work-summary.md
 └── ...
 ```
 
-### What to use for handoff
+> **CodeBuddy 版本说明**：由于 CodeBuddy 暂不支持自动会话导出，
+> `conversation.md` / `conversation_denoised.md` 不会自动生成。
+> **`work-summary.md` 是唯一的交接文档，每次会话结束必须写。**
+
+### 交接文档优先级
 ```
-work-summary.md             ← READ THIS FIRST (concise, structured, actionable)
-conversation_denoised.md    ← Only if work-summary lacks specific details (verbose, noisy)
-conversation.md             ← Only if conversation_denoised lacks specific details (verbose, noisy)
+work-summary.md     ← 首选（结构化、简洁、可操作）
+任务文件中的各章节  ← 次选（Implementation Notes / Review Comments 等）
 ```
 
-### Conversation log export
-Conversation logs are exported using `claude-code-log` (https://github.com/daaain/claude-code-log).
-This tool converts Claude Code's internal JSONL transcripts into readable HTML/MD format.
+---
 
-Note: Full export may need to be run manually after the session ends, since the
-transcript file may still be locked during the session. The employee will note
-this in their work-summary if manual export is needed.
+## Key Principles（核心原则）
 
-## Key Principles
+### 为什么要分离会话？
+每个 AI 会话就像一个记忆有限的新员工。通过分离会话：
+- 每个会话有专注、干净的上下文
+- 不会因上下文溢出而丢失信息
+- 任务可以并行化
 
-### Why separate sessions?
-Each AI session is like a new employee with limited memory. By using separate sessions:
-- Each session has a focused, clean context
-- No risk of context overflow causing information loss
-- Tasks can be parallelized
+### 为什么要写工作总结？
+工作总结是结构化的、简洁的，只包含可操作信息。
+在 CodeBuddy 环境中，这是唯一的交接文档，比原始对话记录更有价值。
 
-### Why work summaries instead of raw logs?
-Raw conversation logs are 80%+ noise (tool calls, file reads, intermediate output).
-Work summaries are structured, concise, and contain only actionable information.
-Full logs are kept as archival backup for when you need to dig deeper.
+### 为什么要严格边界？
+在隔离环境中工作的工程师可能意外破坏其他模块。
+边界通过明确定义禁止修改的范围来防止这种情况。
 
-### Why strict boundaries?
-Engineers working in isolation might accidentally break other modules.
-Boundaries prevent this by explicitly defining what's off-limits.
+### 为什么要接口优先？
+在实现之前定义接口意味着：
+- 工程师可以并行工作，无需协调
+- 模块合并时能正确连接
+- 一个模块的变更不会级联影响其他模块
 
-### Why interfaces first?
-Defining interfaces before implementation means:
-- Engineers can work in parallel without coordination
-- Modules will connect correctly when merged
-- Changes to one module don't cascade to others
+---
 
-## Customization
+## Customization（自定义）
 
 ### For Unity Projects
-Add to `CLAUDE.md`:
+在 `CODEBUDDY.md` 中添加：
 ```markdown
 ## Unity Specific Rules
 - Use _camelCase for private fields
@@ -135,7 +149,7 @@ Add to `CLAUDE.md`:
 ```
 
 ### For Web Projects
-Add to `CLAUDE.md`:
+在 `CODEBUDDY.md` 中添加：
 ```markdown
 ## Web Specific Rules
 - Use TypeScript strict mode
@@ -144,160 +158,63 @@ Add to `CLAUDE.md`:
 ```
 
 ### For any other project type
-Customize `CLAUDE.md` with your specific tech stack, conventions, and rules.
+根据你的技术栈、规范和规则自定义 `CODEBUDDY.md`。
 
-## 对话记录管理
+---
 
-项目使用 `claude-code-log` 将 Claude Code 的 JSONL 对话记录转为可读的 MD/HTML 格式，并通过降噪脚本去除噪音，便于员工交接和归档。
-
-### 导出会话记录
-
-使用 `tools/export_conversation.py` 导出会话：
-
-**列出可用会话：**
-```bash
-python tools/export_conversation.py --list
-```
-
-**导出指定会话到员工目录：**
-```bash
-python tools/export_conversation.py --session <session-id> --staff <昵称>
-```
-
-**导出最新会话：**
-```bash
-python tools/export_conversation.py --latest --staff <昵称>
-```
-
-**导出并自动降噪：**
-```bash
-python tools/export_conversation.py --session <session-id> --staff <昵称> --denoise
-```
-
-**指定项目路径：**
-```bash
-python tools/export_conversation.py --list --project /path/to/project
-```
-
-导出结果保存在 `staff/<昵称>/` 目录下：
-- `conversation.md` — Markdown 格式（可降噪）
-- `conversation.html` — HTML 格式（完整归档）
-
-### 降噪处理
-
-导出的 MD 文件包含大量工具调用细节（Read、Glob、Grep 等），占原文 60%+ 内容。使用 `tools/denoise_md.py` 去除噪音，保留核心对话内容。
-
-**基本用法：**
-```bash
-python tools/denoise_md.py input.md
-```
-输出文件默认为 `{原文件名}_denoised.md`。
-
-**指定输出路径：**
-```bash
-python tools/denoise_md.py input.md -o output.md
-```
-
-**保留的内容：**
-- 用户输入消息（`### 🤷 User:` / `### 🤷 Command`）
-- AI 文字回复（`### 🤖 Assistant:` 中的 blockquote）
-- Write 工具的文件内容（`#### ✍️  Write`）
-- Edit 工具的 diff（`#### ✏️  Edit`）
-- Bash 工具的命令和输出（`#### 💻 Bash:`）
-- 会话标题（`## 📋 Session`）
-- Task 子代理标题（仅标题行，不含详情）
-
-**去除的内容：**
-- Read / Glob / Grep / WebSearch / WebFetch 工具调用及结果
-- Thinking 内容（折叠块和独立段落）
-- 系统消息（System Info / Warning / Error / Hook）
-- Todo List
-- 生成注释行
+## 对话记录管理（CodeBuddy 版）
 
 ### 留痕策略
 
-项目采用三层留痕方案，确保对话记录既有完整归档，又有高可读性的精简版本，同时支持 AI 自主总结关键信息。
-
-#### 三层留痕方案
+CodeBuddy 版本采用**简化留痕方案**（相比 Claude Code 版本）：
 
 | 层级 | 内容 | 生成方式 | 用途 |
 |------|------|----------|------|
-| 第一层 | 原始对话记录 | `claude-code-log` 导出，自动生成 | 完整归档，事后追溯 |
-| 第二层 | 降噪后的记录 | `denoise_md.py` 脚本处理 | 去除工具噪音，保留核心对话 |
-| 第三层 | AI 工作总结 | AI 员工撰写 `work-summary.md` | 结构化交接，最高可读性 |
+| 核心层 | AI 工作总结 | AI 员工手动撰写 `work-summary.md` | 结构化交接，最高可读性 |
+| 可选层 | 降噪对话记录 | 用户手动复制对话内容后运行 `denoise_md.py` | 需要细节时参考 |
 
-#### 推荐做法
+### 推荐做法
 
-- **每次对话结束** → 自动执行导出 + 降噪（第一层 + 第二层，可通过 hook 实现自动化）
-- **任务做一半要交接** → AI 主动写工作总结（第三层，此时上下文还在，总结质量最高）
+- **每次会话结束** → 要求 AI 写 `work-summary.md`（必须）
+- **任务做一半要交接** → AI 主动写工作总结（此时上下文还在，总结质量最高）
 - **用户明确要求时** → AI 写工作总结
-- **事后追溯** → 查看原始记录（第一层）或降噪记录（第二层）
+- **需要保存对话细节** → 手动复制对话内容到文件，再用 `denoise_md.py` 降噪
 
-#### 自动化：Hook 自动留痕
+### 会话结束检查
 
-项目支持通过 Claude Code 的 **Stop hook** 在每次 AI 完成回复时自动导出并降噪对话记录。脚本内置去重逻辑（默认 5 分钟间隔），不会造成性能问题。
-
-**工作原理：**
-1. Claude Code 的 `Stop` 事件在 AI 完成每次回复时触发
-2. `tools/session-end-log.py` 被自动调用
-3. 脚本读取 `staffList.json` 找到所有 `status=active` 的员工
-4. 对每位活跃员工调用 `export_conversation.py --latest --staff <name> --denoise`
-5. 去重机制：同一员工 5 分钟内不会重复导出
-
-**安装 hook（推荐通过 setup）：**
-```bash
-python tools/setup.py
-```
-setup 会自动安装 hook。也可以单独安装：
-```bash
-python tools/setup_steps/05_install_hooks.py
-```
-
-**卸载 hook：**
-```bash
-python tools/setup_steps/05_install_hooks.py --uninstall
-```
-
-**手动运行自动留痕脚本：**
+手动运行以检查哪些员工还没写工作总结：
 ```bash
 python tools/session-end-log.py [--project <path>]
 ```
 
-**退出码说明：**
+### 工作总结辅助工具
 
-| 退出码 | 含义 |
-|--------|------|
-| 0 | 成功导出，或已跳过（去重） |
-| 1 | 无活跃员工 |
-| 2 | 导出失败 |
+```bash
+# 列出所有员工及其工作总结状态
+python tools/export_conversation.py --list
 
-**手动配置 hook（如不使用 setup）：**
+# 查看某员工的工作总结
+python tools/export_conversation.py --summary --staff <昵称>
 
-在 `.claude/settings.json` 中添加：
-```json
-{
-  "hooks": {
-    "Stop": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python \"$CLAUDE_PROJECT_DIR/tools/session-end-log.py\" --project \"$CLAUDE_PROJECT_DIR\"",
-            "timeout": 120
-          }
-        ]
-      }
-    ]
-  }
-}
+# 为员工创建工作总结模板
+python tools/export_conversation.py --init-summary --staff <昵称>
 ```
 
-> **注意**：Hook 配置是可选的。不启用 hook 时，仍可手动运行 `session-end-log.py` 或直接使用 `export_conversation.py`。
+### 降噪处理（可选）
 
-### 完整交接流程
+如果你手动保存了对话内容，可以用降噪脚本去除噪音：
 
-员工交接遵循以下标准流程：
+```bash
+# 基本用法
+python tools/denoise_md.py input.md
+
+# 指定输出路径
+python tools/denoise_md.py input.md -o output.md
+```
+
+---
+
+## 完整交接流程
 
 1. **注册身份** — 新员工使用 `register-staff.py` 注册
    ```bash
@@ -306,43 +223,33 @@ python tools/session-end-log.py [--project <path>]
 
 2. **执行工作** — 在 feature 分支上完成任务，签名提交
 
-3. **导出对话** — 会话结束后导出对话记录
+3. **写工作总结** — 会话结束前写 `staff/<昵称>/work-summary.md`
+   - 在 CodeBuddy 对话中说："请将你的工作总结写入 staff/[昵称]/work-summary.md"
+
+4. **更新状态** — 标记员工为 completed
    ```bash
-   python tools/export_conversation.py --latest --staff <昵称>
+   python tools/register-staff.py --name "昵称" --update-status completed
    ```
 
-4. **降噪处理** — 对导出的 MD 进行降噪（或导出时加 `--denoise`）
-   ```bash
-   python tools/denoise_md.py staff/<昵称>/conversation.md
-   ```
-
-5. **归档交接** — 员工目录中的文件结构：
-   ```
-   staff/<昵称>/
-   ├── identity.md              ← 身份信息
-   ├── work-summary.md          ← 工作总结（交接首选）
-   ├── conversation.md          ← 完整对话记录
-   ├── conversation.html        ← HTML 归档
-   └── conversation_denoised.md ← 降噪后的对话（可读性更好）
-   ```
-
-6. **交接阅读顺序**：
+5. **交接阅读顺序**（下一个员工）：
    - 先读 `work-summary.md`（结构化、简洁）
-   - 需要细节时读 `conversation_denoised.md`（降噪后的对话）
-   - 最后才看 `conversation.md`（原始完整记录）
+   - 需要细节时读任务文件中的各章节
+   - 检查 `staffList.json` 了解团队历史
 
-### 命令速查
+---
+
+## 命令速查
 
 | 操作 | 命令 |
 |------|------|
+| 初始化项目 | `python tools/setup.py` |
 | 注册员工 | `python tools/register-staff.py --name "昵称" --role <角色> --task "描述" --motto "签名"` |
 | 更新员工状态 | `python tools/register-staff.py --name "昵称" --update-status completed` |
-| 列出会话 | `python tools/export_conversation.py --list` |
-| 导出指定会话 | `python tools/export_conversation.py --session <id> --staff <昵称>` |
-| 导出最新会话 | `python tools/export_conversation.py --latest --staff <昵称>` |
-| 导出并降噪 | `python tools/export_conversation.py --latest --staff <昵称> --denoise` |
+| 列出所有员工 | `python tools/register-staff.py --list` |
+| 查看工作总结状态 | `python tools/export_conversation.py --list` |
+| 查看员工工作总结 | `python tools/export_conversation.py --summary --staff <昵称>` |
+| 创建工作总结模板 | `python tools/export_conversation.py --init-summary --staff <昵称>` |
+| 会话结束检查 | `python tools/session-end-log.py [--project <path>]` |
 | 降噪 MD 文件 | `python tools/denoise_md.py <input.md> [-o <output.md>]` |
-| 自动留痕（手动触发） | `python tools/session-end-log.py [--project <path>]` |
-| 安装 hook | `python tools/setup_steps/05_install_hooks.py [--project <path>]` |
-| 卸载 hook | `python tools/setup_steps/05_install_hooks.py --uninstall` |
+| 安装 git hook | `python tools/setup_steps/05_install_hooks.py` |
 | 运行降噪测试 | `python tools/test_denoise.py` |

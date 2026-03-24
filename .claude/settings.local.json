@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find . -name *denoise* -o -name *export* -o -name *test_sample*)",
+      "Bash(wc:*)",
+      "Bash(xargs ls:*)",
+      "Bash(ls:*)",
+      "Bash(python tools/register-staff.py --name \"探针\" --role \"tester\" --task \"测试 task-010 session-end hook 自动导出降噪\" --motto \"不测不放行，一针见真章\")",
+      "Bash(python tools/register-staff.py --name \"探针\" --update-status completed)",
+      "Bash(python tools/export_conversation.py --help)",
+      "Bash(python tools/session-end-log.py --help)",
+      "Bash(python tools/register-staff.py --name \"图南\" --update-status completed)"
+    ]
+  }
+}

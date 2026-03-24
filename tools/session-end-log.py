@@ -1,63 +1,33 @@
 #!/usr/bin/env python3
 """
-GeneralAITeam - Session Auto-Logging Script.
-Triggered by Claude Code hook (Stop event) or manually to export and denoise
-the latest conversation for all active staff members.
+GeneralAITeam - Session End Reminder (CodeBuddy Version).
+
+In CodeBuddy, there is no automatic Stop hook. This script serves as a
+manual reminder tool to check if active staff members have written their
+work summaries.
 
 Usage:
     python tools/session-end-log.py [--project <path>]
 
-Exit codes:
-    0 - Success (exported) or skipped (already exported / dedup)
-    1 - No active employees found
-    2 - Export failed for all active employees
+Run this manually at the end of a session to check session logging status.
 """
 
 import argparse
 import json
 import os
 import sys
-import subprocess
-import time
+from datetime import datetime
 
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_PROJECT_ROOT = os.path.dirname(SCRIPT_DIR)
 
-# Minimum seconds between auto-exports for the same staff member.
-# Prevents redundant exports when Stop hook fires frequently.
-DEDUP_INTERVAL_SECONDS = 300
-
-
-def log(msg):
-    """Print to stderr (hook stdout is reserved for JSON responses)."""
-    print(msg, file=sys.stderr)
-
 
 def get_project_root(project_arg=None):
-    """Determine project root from --project arg, env var, or script location."""
+    """Determine project root from --project arg or script location."""
     if project_arg:
         return os.path.abspath(project_arg)
-    env_root = os.environ.get("CLAUDE_PROJECT_DIR")
-    if env_root:
-        return os.path.abspath(env_root)
     return DEFAULT_PROJECT_ROOT
-
-
-def read_hook_stdin():
-    """Read hook JSON context from stdin if available.
-
-    Returns dict with hook context, or empty dict if not running as a hook.
-    """
-    if sys.stdin.isatty():
-        return {}
-    try:
-        raw = sys.stdin.read()
-        if raw.strip():
-            return json.loads(raw)
-    except (json.JSONDecodeError, IOError):
-        pass
-    return {}
 
 
 def get_active_staff(project_root):
@@ -71,79 +41,25 @@ def get_active_staff(project_root):
     except (json.JSONDecodeError, IOError):
         return []
     return [
-        emp["nickname"]
+        emp
         for emp in data.get("employees", [])
         if emp.get("status") == "active"
     ]
 
 
-def should_export(project_root, staff_name):
-    """Check if export should run (dedup: skip if recently exported).
-
-    Uses a marker file `.last_auto_export` in the staff directory to track
-    when the last auto-export was performed.
-    """
-    staff_dir = os.path.join(project_root, "staff", staff_name)
-    marker_file = os.path.join(staff_dir, ".last_auto_export")
-
-    if not os.path.exists(marker_file):
-        return True
-
-    try:
-        with open(marker_file, "r", encoding="utf-8") as f:
-            last_export_time = float(f.read().strip())
-        return (time.time() - last_export_time) > DEDUP_INTERVAL_SECONDS
-    except (ValueError, IOError):
-        return True
-
-
-def mark_exported(project_root, staff_name):
-    """Write export timestamp marker for dedup tracking."""
-    staff_dir = os.path.join(project_root, "staff", staff_name)
-    marker_file = os.path.join(staff_dir, ".last_auto_export")
-    os.makedirs(staff_dir, exist_ok=True)
-    try:
-        with open(marker_file, "w", encoding="utf-8") as f:
-            f.write(str(time.time()))
-    except IOError:
-        pass
-
-
-def run_export(project_root, staff_name):
-    """Run export_conversation.py --latest --staff <name> --denoise.
-
-    Returns (success: bool, message: str).
-    """
-    export_script = os.path.join(project_root, "tools", "export_conversation.py")
-    if not os.path.isfile(export_script):
-        return False, f"Export script not found: {export_script}"
-
-    cmd = [
-        sys.executable, export_script,
-        "--latest", "--staff", staff_name, "--denoise",
-        "--project", project_root,
-    ]
-    try:
-        result = subprocess.run(
-            cmd,
-            capture_output=True,
-            text=True,
-            cwd=project_root,
-            timeout=120,
-        )
-    except subprocess.TimeoutExpired:
-        return False, "Export timed out after 120s"
-    except OSError as e:
-        return False, f"Failed to run export: {e}"
-
-    if result.returncode == 0:
-        return True, result.stdout.strip()
-    return False, result.stderr.strip() or result.stdout.strip()
+def check_work_summary(project_root, staff_name):
+    """Check if a staff member has written a work summary."""
+    summary_path = os.path.join(project_root, "staff", staff_name, "work-summary.md")
+    if not os.path.isfile(summary_path):
+        return False, None
+    mtime = os.path.getmtime(summary_path)
+    mod_time = datetime.fromtimestamp(mtime).strftime("%Y-%m-%d %H:%M")
+    return True, mod_time
 
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Auto-export and denoise conversations for active staff."
+        description="Check session logging status for active staff (CodeBuddy version)."
     )
     parser.add_argument(
         "--project", type=str, default=None,
@@ -153,53 +69,54 @@ def main():
 
     project_root = get_project_root(args.project)
 
-    # ── Read hook context from stdin ──
-    hook_input = read_hook_stdin()
+    print(f"\n{'='*60}")
+    print("Session End Check - GeneralAITeam (CodeBuddy)")
+    print(f"{'='*60}")
+    print(f"Project: {project_root}")
+    print(f"Time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+    print()
 
-    # If called from a Stop hook with stop_hook_active=true,
-    # exit immediately to avoid infinite loop.
-    if hook_input.get("stop_hook_active"):
-        sys.exit(0)
-
-    # ── Find active staff ──
     active_staff = get_active_staff(project_root)
     if not active_staff:
-        log("[session-end-log] No active employees found. Skipping.")
-        sys.exit(1)
+        print("[INFO] No active employees found.")
+        print("[INFO] All sessions appear to be completed.")
+        sys.exit(0)
 
-    # ── Export for each active staff member ──
-    exported_count = 0
-    skipped_count = 0
-    failed_count = 0
+    print(f"Active employees: {len(active_staff)}")
+    print()
 
-    for name in active_staff:
-        if not should_export(project_root, name):
-            log(f"[session-end-log] SKIP {name}: recently exported (dedup)")
-            skipped_count += 1
-            continue
+    needs_summary = []
+    for emp in active_staff:
+        name = emp["nickname"]
+        role = emp.get("role", "unknown")
+        has_summary, mod_time = check_work_summary(project_root, name)
 
-        log(f"[session-end-log] Exporting for {name}...")
-        success, message = run_export(project_root, name)
-
-        if success:
-            mark_exported(project_root, name)
-            exported_count += 1
-            log(f"[session-end-log] OK {name}: exported and denoised")
+        if has_summary:
+            print(f"  [OK] {name} ({role}) — work-summary.md 已存在 (更新于 {mod_time})")
         else:
-            failed_count += 1
-            log(f"[session-end-log] FAIL {name}: {message}")
+            print(f"  [!!] {name} ({role}) — 尚未写 work-summary.md")
+            needs_summary.append(name)
 
-    # ── Summary ──
-    total = len(active_staff)
-    log(
-        f"[session-end-log] Done: {exported_count} exported, "
-        f"{skipped_count} skipped, {failed_count} failed (of {total} active)"
-    )
+    print()
 
-    if exported_count == 0 and skipped_count == 0:
-        sys.exit(2)
-
-    sys.exit(0)
+    if needs_summary:
+        print("=" * 60)
+        print("提醒：以下员工尚未写工作总结：")
+        for name in needs_summary:
+            print(f"  - {name}")
+        print()
+        print("请在 CodeBuddy 对话中要求 AI 执行以下操作：")
+        print()
+        for name in needs_summary:
+            print(f'  "请将你的工作总结写入 staff/{name}/work-summary.md"')
+        print()
+        print("[NOTE] CodeBuddy 不支持自动会话导出。")
+        print("[NOTE] 工作总结是唯一的交接文档，请确保在会话结束前完成。")
+        sys.exit(1)
+    else:
+        print("[OK] 所有活跃员工均已有工作总结。")
+        print("[INFO] 如需更新，请在对话中要求 AI 更新 work-summary.md。")
+        sys.exit(0)
 
 
 if __name__ == "__main__":
