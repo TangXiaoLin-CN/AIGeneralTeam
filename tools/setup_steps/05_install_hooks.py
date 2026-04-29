@@ -15,6 +15,8 @@ import sys
 
 GIT_HOOKS = {
     "commit-msg": "commit-msg.py",
+    "pre-commit": "pre-commit.py",
+    "post-merge": "post-merge.py",
 }
 
 CLAUDE_HOOK_EVENT = "Stop"
@@ -23,7 +25,7 @@ CLAUDE_HOOK_CONFIG = {
     "hooks": [
         {
             "type": "command",
-            "command": 'python "$CLAUDE_PROJECT_DIR/tools/session-end-log.py" --project "$CLAUDE_PROJECT_DIR"',
+            "command": 'python tools/conversation/export.py --platform claude --output-dir "$CLAUDE_PROJECT_DIR/conversation-exports"',
             "timeout": 120,
         }
     ],
@@ -80,21 +82,21 @@ def _install_git_hooks(project_root):
 
 
 def _is_claude_hook_installed(settings):
-    """Check if the session-end-log hook is already in settings."""
+    """Check if the conversation export hook is already in settings."""
     hooks = settings.get("hooks", {})
     for matcher_group in hooks.get(CLAUDE_HOOK_EVENT, []):
         for hook in matcher_group.get("hooks", []):
-            if "session-end-log" in hook.get("command", ""):
+            cmd = hook.get("command", "")
+            if "conversation.export" in cmd or "session-end-log" in cmd:
                 return True
     return False
 
 
 def _install_claude_hooks(project_root):
-    """Install Claude Code Stop hook for auto session-end logging."""
-    # Only install if session-end-log.py exists
-    script_path = os.path.join(project_root, "tools", "session-end-log.py")
-    if not os.path.isfile(script_path):
-        print("[SKIP] tools/session-end-log.py not found — skipping Claude hooks")
+    """Install Claude Code Stop hook for auto conversation export."""
+    conv_pkg = os.path.join(project_root, "tools", "conversation", "export.py")
+    if not os.path.isfile(conv_pkg):
+        print("[SKIP] tools/conversation/export.py not found — skipping Claude hooks")
         return
 
     settings_path = os.path.join(project_root, ".claude", "settings.json")
@@ -124,7 +126,7 @@ def _install_claude_hooks(project_root):
         json.dump(settings, f, indent=2, ensure_ascii=False)
         f.write("\n")
 
-    print(f"[INSTALLED] Claude Code hook: {CLAUDE_HOOK_EVENT} → session-end-log.py")
+    print(f"[INSTALLED] Claude Code hook: {CLAUDE_HOOK_EVENT} → conversation/export.py")
 
 
 def uninstall_claude_hooks(project_root):
@@ -151,7 +153,10 @@ def uninstall_claude_hooks(project_root):
     stop_hooks = settings.get("hooks", {}).get(CLAUDE_HOOK_EVENT, [])
     settings["hooks"][CLAUDE_HOOK_EVENT] = [
         mg for mg in stop_hooks
-        if not any("session-end-log" in h.get("command", "") for h in mg.get("hooks", []))
+        if not any(
+            "conversation.export" in h.get("command", "") or "session-end-log" in h.get("command", "")
+            for h in mg.get("hooks", [])
+        )
     ]
     if not settings["hooks"][CLAUDE_HOOK_EVENT]:
         del settings["hooks"][CLAUDE_HOOK_EVENT]
@@ -162,7 +167,7 @@ def uninstall_claude_hooks(project_root):
         json.dump(settings, f, indent=2, ensure_ascii=False)
         f.write("\n")
 
-    print(f"[REMOVED] Claude Code hook: {CLAUDE_HOOK_EVENT} → session-end-log.py")
+    print(f"[REMOVED] Claude Code hook: {CLAUDE_HOOK_EVENT} → conversation/export.py")
 
 
 def run(project_root):

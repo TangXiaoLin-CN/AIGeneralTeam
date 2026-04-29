@@ -1,0 +1,12 @@
+{
+  "employees": [
+    {
+      "nickname": "重构者",
+      "role": "架构师",
+      "task": "v2.0重构",
+      "motto": "大破大立",
+      "status": "active",
+      "created": "2026-04-29T18:10:05.682436"
+    }
+  ]
+}

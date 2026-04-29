@@ -1,348 +1,250 @@
-# GeneralAITeam Workflow Guide
+# GeneralAITeam 工作流指南
 
-## Quick Start
+## 快速开始
 
-### 1. Start a new project
-Copy this template to your project directory, then customize:
-- `CLAUDE.md` - Add your project-specific coding standards
-- `tasks/PROJECT_STATE.md` - Fill in project name and description
-
-### 2. Plan the work
-```
-/architect "Your requirement description here"
-```
-The architect will:
-- Register as a staff member (create identity in `staff/`)
-- Analyze the requirement
-- Decompose into tasks
-- Create task files in `tasks/`
-- Update `PROJECT_STATE.md`
-- Write work summary before signing off
-
-### 3. Implement tasks
-Start a **new Claude session** for each task:
-```
-/engineer task-001
-```
-The engineer will:
-- Register as a staff member with a unique nickname
-- Read the task file and create a feature branch
-- Implement the requirements
-- Commit and mark for review
-- Write work summary for handoff
-
-### 4. Review completed work
-```
-/reviewer task-001
-```
-The reviewer will:
-- Register as a staff member
-- Read the engineer's work summary (not just the diff)
-- Check the code against requirements
-- Write review comments in the task file
-- Mark as `approved` or `changes_requested`
-
-### 5. Merge approved work
-```
-/merge-coordinator task-001
-```
-The coordinator will:
-- Register as a staff member
-- Merge the feature branch to develop
-- Resolve any conflicts
-- Update project state
-
-### 6. Check progress
-```
-/architect "status"
+### 1. 初始化项目
+```bash
+python tools/setup.py       # 有 Python 环境
+setup.bat                    # Windows 无 Python 环境
+bash setup.sh                # macOS/Linux 无 Python 环境
 ```
 
-## Staff System
+### 2. 配置项目
+- 编辑 `project.config.json`：填写项目名、关联代码仓库路径
+- 编辑 `CLAUDE.md` 的 Code Style 段落：添加项目技术栈规范
+- 编辑 `tasks/PROJECT_STATE.md`：填写项目名和描述
 
-### How it works
-Every AI session creates a unique identity (2-5 character Chinese nickname) and registers in the `staff/` folder. This provides:
+### 3. 标准工作流
 
-- **Traceability**: Every action is signed, you know who did what
-- **Handoff**: When a new employee takes over, they read the previous employee's work summary
-- **Debugging**: If something went wrong, you can trace back to the specific session
+每个步骤开一个**新的 AI 会话**：
 
-### Staff folder structure
-```
-staff/
-├── 云舟/                    ← An architect session
-│   ├── identity.md          ← Who they are, what role
-│   ├── work-summary.md      ← Structured summary (KEY handoff document)
-│   ├── conversation.html    ← Full conversation log (archive)
-│   └── conversation.md      ← Full conversation log (archive)
-│   └── conversation_denoised.md      ← Denoised conversation log
-├── 铁锤/                    ← An engineer session
-│   ├── identity.md
-│   ├── work-summary.md
-│   ├── conversation.html
-│   └── conversation.md
-│   └── conversation_denoised.md
-└── ...
+```bash
+/a "你的需求描述"          # 架构师：需求探索 → 方案设计 → 任务拆分
+/e task-001                # 工程师：在隔离 worktree 中实现
+/t task-001                # 测试员：设计测试用例 → 引导人工测试
+/r task-001                # 审核员：代码审查 → 判断是否需要重测
+/m task-001                # 合并员：pre-merge 验证 → 合并 → post-merge 检查
 ```
 
-### What to use for handoff
-```
-work-summary.md             ← READ THIS FIRST (concise, structured, actionable)
-conversation_denoised.md    ← Only if work-summary lacks specific details (verbose, noisy)
-conversation.md             ← Only if conversation_denoised lacks specific details (verbose, noisy)
+### 4. 查看进度
+```bash
+/a "status"                # 查看全局状态和团队活动
 ```
 
-### Conversation log export
-Conversation logs are exported using `claude-code-log` (https://github.com/daaain/claude-code-log).
-This tool converts Claude Code's internal JSONL transcripts into readable HTML/MD format.
+## 工作流状态流
 
-Note: Full export may need to be run manually after the session ends, since the
-transcript file may still be locked during the session. The employee will note
-this in their work-summary if manual export is needed.
-
-## Key Principles
-
-### Why separate sessions?
-Each AI session is like a new employee with limited memory. By using separate sessions:
-- Each session has a focused, clean context
-- No risk of context overflow causing information loss
-- Tasks can be parallelized
-
-### Why work summaries instead of raw logs?
-Raw conversation logs are 80%+ noise (tool calls, file reads, intermediate output).
-Work summaries are structured, concise, and contain only actionable information.
-Full logs are kept as archival backup for when you need to dig deeper.
-
-### Why strict boundaries?
-Engineers working in isolation might accidentally break other modules.
-Boundaries prevent this by explicitly defining what's off-limits.
-
-### Why interfaces first?
-Defining interfaces before implementation means:
-- Engineers can work in parallel without coordination
-- Modules will connect correctly when merged
-- Changes to one module don't cascade to others
-
-## Customization
-
-### For Unity Projects
-Add to `CLAUDE.md`:
-```markdown
-## Unity Specific Rules
-- Use _camelCase for private fields
-- Inherit SingletonMono<T> for managers
-- Use UniTask instead of coroutines
-- No GC Alloc in Update loops
+```
+pending → in_progress → testing → review → approved → done
+                ↑                    |
+                └── changes_requested ←
+                      (needs_retest?)
 ```
 
-### For Web Projects
-Add to `CLAUDE.md`:
-```markdown
-## Web Specific Rules
-- Use TypeScript strict mode
-- Components follow atomic design pattern
-- API follows RESTful conventions
+| 状态 | 含义 | 谁设置 |
+|------|------|--------|
+| `pending` | 等待实现 | Architect |
+| `in_progress` | 工程师正在实现 | Engineer |
+| `testing` | 等待人工测试 | Engineer（完成时设置） |
+| `review` | 等待代码审查 | Tester（测试通过时设置） |
+| `approved` | 审查通过，等待合并 | Reviewer |
+| `changes_requested` | 需要返工 | Tester 或 Reviewer |
+| `done` | 已合并完成 | Merge Coordinator |
+
+**返工流程**：
+- Tester 不通过 → `changes_requested` → Engineer 修复 → 重新 `testing`
+- Reviewer 不通过 → `changes_requested` + 设置 `needs_retest` 字段 → Engineer 修复：
+  - `needs_retest: true` → 回到 `testing`（功能变更需重测）
+  - `needs_retest: false` → 直接回到 `review`（仅代码风格修改）
+
+## 各角色详解
+
+### Architect（架构师）
+
+**触发**：`/a "需求描述"` 或 `/architect "需求描述"`
+
+**四阶段流程**：
+1. **需求探索**：逐个问关键问题（每次只问一个），直到满足硬性门控条件
+2. **方案设计**：给出 2-3 个方案对比，等用户确认
+3. **任务分解**：识别热点文件 → 拆分任务 → 设置依赖 → 填写 `shared_files`
+4. **设计文档**：输出到 `docs/specs/`，包含架构概览、接口定义、热点文件防护策略
+
+### Engineer（工程师）
+
+**触发**：`/e task-001` 或 `/engineer task-001`
+
+**工作流程**：
+1. 入职注册（自动生成昵称和签名）
+2. 创建隔离 worktree：`.worktrees/task-001/`
+3. 在 feature 分支上实现需求，遵循 TDD 纪律
+4. 提交前执行验证闭环协议
+5. 完成后设置 `status: testing`
+
+**内置纪律**：
+- 验证闭环：提交前必须运行验证命令，无证据不可宣称完成
+- TDD：有测试框架时遵循红-绿-重构循环
+- 卡住协议：同一问题 3 次失败后停止，记录日志，建议换人或换方案
+
+### Tester（测试员）
+
+**触发**：`/t task-001` 或 `/tester task-001`
+
+**职责**：
+- 编写通俗的验收标准（非专业人员也能执行的步骤）
+- 创建测试日志：`tasks/task-001-test-log.md`
+- 逐条引导用户进行人工测试，立即记录结果
+- 通过 → `status: review`；不通过 → `status: changes_requested` + 写反馈
+
+**测试截图**存放在 `tests/screenshots/task-001/`
+
+### Reviewer（审核员）
+
+**触发**：`/r task-001` 或 `/reviewer task-001`
+
+**审查内容**：
+- 需求合规、边界遵守、接口合规
+- 代码质量、编码规范、测试覆盖
+- 逐条对照需求清单（验证闭环）
+
+**审查结果**：
+- `approved` → 可以合并
+- `changes_requested` → 需要返工，同时判断 `needs_retest`
+
+### Merge Coordinator（合并协调员）
+
+**触发**：`/m task-001` 或 `/merge-coordinator task-001`
+
+**三阶段合并**：
+1. **Pre-merge**：在 feature 分支中 `git merge origin/develop` → 确认提交范围 → 检查热点文件
+2. **Execute**：切到 develop → `git merge --no-ff` → 解决冲突
+3. **Post-merge**：`git diff HEAD~1 --stat` → 热点文件逐行检查 → 清理 worktree
+
+## 员工系统
+
+每个 AI 会话创建一个唯一身份（2-5 字中文昵称），注册到 `staff/` 目录。
+
+### 员工目录结构
+```
+staff/<昵称>/
+├── identity.md              ← 身份信息（角色、任务、签名）
+└── work-summary.md          ← 工作总结（交接首选，仅需要时撰写）
 ```
 
-### For any other project type
-Customize `CLAUDE.md` with your specific tech stack, conventions, and rules.
+对话记录（`conversation.md` 等）由 `tools/conversation/export.py` 导出，存放在 `conversation-exports/` 或指定目录。
+
+### 交接阅读顺序
+1. **任务文件** `tasks/task-XXX.md` — 看需求、状态、Implementation Notes、Test Feedback、Review Comments
+2. **work-summary.md** — 如果前任员工写了总结
+3. **对话记录** — 最后手段，需要细节时
+
+### 员工注册
+```bash
+python tools/register-staff.py --name "昵称" --role engineer --task "任务描述" --motto "个性签名"
+python tools/register-staff.py --name "昵称" --update-status completed   # 更新状态
+python tools/register-staff.py --list                                      # 列出所有员工
+```
 
 ## 对话记录管理
 
-项目使用 `claude-code-log` 将 Claude Code 的 JSONL 对话记录转为可读的 MD/HTML 格式，并通过降噪脚本去除噪音，便于员工交接和归档。
-
-### 导出会话记录
-
-使用 `tools/export_conversation.py` 导出会话：
-
-**列出可用会话：**
+### 导出对话
 ```bash
-python tools/export_conversation.py --list
+python tools/conversation/export.py --platform auto                       # 自动检测平台
+python tools/conversation/export.py --platform claude --output-dir ./out  # 指定平台和输出
+python tools/conversation/export.py --platform cursor --session-id <id>   # 指定会话
 ```
-
-**导出指定会话到员工目录：**
-```bash
-python tools/export_conversation.py --session <session-id> --staff <昵称>
-```
-
-**导出最新会话：**
-```bash
-python tools/export_conversation.py --latest --staff <昵称>
-```
-
-**导出并自动降噪：**
-```bash
-python tools/export_conversation.py --session <session-id> --staff <昵称> --denoise
-```
-
-**指定项目路径：**
-```bash
-python tools/export_conversation.py --list --project /path/to/project
-```
-
-导出结果保存在 `staff/<昵称>/` 目录下：
-- `conversation.md` — Markdown 格式（可降噪）
-- `conversation.html` — HTML 格式（完整归档）
-
-### 降噪处理
-
-导出的 MD 文件包含大量工具调用细节（Read、Glob、Grep 等），占原文 60%+ 内容。使用 `tools/denoise_md.py` 去除噪音，保留核心对话内容。
-
-**基本用法：**
-```bash
-python tools/denoise_md.py input.md
-```
-输出文件默认为 `{原文件名}_denoised.md`。
-
-**指定输出路径：**
-```bash
-python tools/denoise_md.py input.md -o output.md
-```
-
-**保留的内容：**
-- 用户输入消息（`### 🤷 User:` / `### 🤷 Command`）
-- AI 文字回复（`### 🤖 Assistant:` 中的 blockquote）
-- Write 工具的文件内容（`#### ✍️  Write`）
-- Edit 工具的 diff（`#### ✏️  Edit`）
-- Bash 工具的命令和输出（`#### 💻 Bash:`）
-- 会话标题（`## 📋 Session`）
-- Task 子代理标题（仅标题行，不含详情）
-
-**去除的内容：**
-- Read / Glob / Grep / WebSearch / WebFetch 工具调用及结果
-- Thinking 内容（折叠块和独立段落）
-- 系统消息（System Info / Warning / Error / Hook）
-- Todo List
-- 生成注释行
 
 ### 留痕策略
 
-项目采用三层留痕方案，确保对话记录既有完整归档，又有高可读性的精简版本，同时支持 AI 自主总结关键信息。
-
-#### 三层留痕方案
-
 | 层级 | 内容 | 生成方式 | 用途 |
 |------|------|----------|------|
-| 第一层 | 原始对话记录 | `claude-code-log` 导出，自动生成 | 完整归档，事后追溯 |
-| 第二层 | 降噪后的记录 | `denoise_md.py` 脚本处理 | 去除工具噪音，保留核心对话 |
+| 第一层 | 原始对话记录 | 平台适配器导出 | 完整归档，事后追溯 |
+| 第二层 | 降噪后的记录 | 适配器自动降噪 | 去除工具噪音，保留核心对话 |
 | 第三层 | AI 工作总结 | AI 员工撰写 `work-summary.md` | 结构化交接，最高可读性 |
 
-#### 推荐做法
+## 并行工作
 
-- **每次对话结束** → 自动执行导出 + 降噪（第一层 + 第二层，可通过 hook 实现自动化）
-- **任务做一半要交接** → AI 主动写工作总结（第三层，此时上下文还在，总结质量最高）
-- **用户明确要求时** → AI 写工作总结
-- **事后追溯** → 查看原始记录（第一层）或降噪记录（第二层）
+多个任务可以同时开发——每个 AI 会话在独立的 worktree 中工作：
 
-#### 自动化：Hook 自动留痕
+```
+.worktrees/
+├── task-001/     ← 工程师 A 的工作目录
+├── task-002/     ← 工程师 B 的工作目录
+└── task-003/     ← 工程师 C 的工作目录
+```
 
-项目支持通过 Claude Code 的 **Stop hook** 在每次 AI 完成回复时自动导出并降噪对话记录。脚本内置去重逻辑（默认 5 分钟间隔），不会造成性能问题。
+**注意**：修改相同文件的任务（`shared_files` 有重叠）不应并行，Architect 会通过 `depends_on` 串行化它们。
 
-**工作原理：**
-1. Claude Code 的 `Stop` 事件在 AI 完成每次回复时触发
-2. `tools/session-end-log.py` 被自动调用
-3. 脚本读取 `staffList.json` 找到所有 `status=active` 的员工
-4. 对每位活跃员工调用 `export_conversation.py --latest --staff <name> --denoise`
-5. 去重机制：同一员工 5 分钟内不会重复导出
+## Git 安全
 
-**安装 hook（推荐通过 setup）：**
+所有角色必须遵守 `skills/_shared/git-safety.md`，核心规则：
+- 禁止 `git reset --hard`、`git push --force`、`git clean -f`
+- 任何修改操作前先 `git branch --show-current` 确认分支
+- 分支异常立即停止并报告用户
+- 合并前必须在 feature 分支中先 `git merge origin/develop`
+
+### Git Hooks（自动安装）
+
+| Hook | 功能 |
+|------|------|
+| `pre-commit` | main 禁止直接提交；develop 限制代码文件修改；检测大规模删除 |
+| `commit-msg` | 校验提交签名（By 昵称）；建议任务前缀（非阻塞） |
+| `post-merge` | 显示合并 diff stat；大规模删除警告 |
+
+## 跨平台同步
+
+技能源文件在 `skills/` 目录（单一真相源），通过 `sync-skills.py` 生成各平台配置：
+
 ```bash
-python tools/setup.py
+python tools/sync-skills.py                    # 同步到所有平台
+python tools/sync-skills.py --platform cursor   # 只同步 Cursor
+python tools/sync-skills.py --clean --platform all  # 清理后重新生成
+python tools/sync-skills.py --dry-run           # 预览操作，不写入文件
 ```
-setup 会自动安装 hook。也可以单独安装：
+
+**编辑技能的正确流程**：编辑 `skills/` 下的源文件 → 运行 `sync-skills.py` → 提交生成的文件。
+
+## 模板同步（实例项目）
+
 ```bash
-python tools/setup_steps/05_install_hooks.py
+python tools/sync-template.py --check    # 查看模板有哪些更新
+python tools/sync-template.py --merge    # 合并模板更新
+python tools/diff-from-template.py       # 分析可回馈模板的改进
 ```
 
-**卸载 hook：**
-```bash
-python tools/setup_steps/05_install_hooks.py --uninstall
+## 项目定制
+
+### Unity 项目
+在 `CLAUDE.md` 的 Code Style 段落添加：
+```markdown
+## Code Style
+- 私有字段用 _camelCase
+- Manager 类继承 SingletonMono<T>
+- 用 UniTask 替代协程
+- Update 循环禁止 GC Alloc
 ```
 
-**手动运行自动留痕脚本：**
-```bash
-python tools/session-end-log.py [--project <path>]
+### Web 项目
+```markdown
+## Code Style
+- TypeScript strict mode
+- 组件遵循 atomic design
+- API 遵循 RESTful 规范
 ```
 
-**退出码说明：**
+### 其他技术栈
+在 `CLAUDE.md` 中自定义你的编码规范即可。框架本身与技术栈无关。
 
-| 退出码 | 含义 |
-|--------|------|
-| 0 | 成功导出，或已跳过（去重） |
-| 1 | 无活跃员工 |
-| 2 | 导出失败 |
-
-**手动配置 hook（如不使用 setup）：**
-
-在 `.claude/settings.json` 中添加：
-```json
-{
-  "hooks": {
-    "Stop": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python \"$CLAUDE_PROJECT_DIR/tools/session-end-log.py\" --project \"$CLAUDE_PROJECT_DIR\"",
-            "timeout": 120
-          }
-        ]
-      }
-    ]
-  }
-}
-```
-
-> **注意**：Hook 配置是可选的。不启用 hook 时，仍可手动运行 `session-end-log.py` 或直接使用 `export_conversation.py`。
-
-### 完整交接流程
-
-员工交接遵循以下标准流程：
-
-1. **注册身份** — 新员工使用 `register-staff.py` 注册
-   ```bash
-   python tools/register-staff.py --name "昵称" --role engineer --task "任务描述" --motto "个性签名"
-   ```
-
-2. **执行工作** — 在 feature 分支上完成任务，签名提交
-
-3. **导出对话** — 会话结束后导出对话记录
-   ```bash
-   python tools/export_conversation.py --latest --staff <昵称>
-   ```
-
-4. **降噪处理** — 对导出的 MD 进行降噪（或导出时加 `--denoise`）
-   ```bash
-   python tools/denoise_md.py staff/<昵称>/conversation.md
-   ```
-
-5. **归档交接** — 员工目录中的文件结构：
-   ```
-   staff/<昵称>/
-   ├── identity.md              ← 身份信息
-   ├── work-summary.md          ← 工作总结（交接首选）
-   ├── conversation.md          ← 完整对话记录
-   ├── conversation.html        ← HTML 归档
-   └── conversation_denoised.md ← 降噪后的对话（可读性更好）
-   ```
-
-6. **交接阅读顺序**：
-   - 先读 `work-summary.md`（结构化、简洁）
-   - 需要细节时读 `conversation_denoised.md`（降噪后的对话）
-   - 最后才看 `conversation.md`（原始完整记录）
-
-### 命令速查
+## 命令速查
 
 | 操作 | 命令 |
 |------|------|
-| 注册员工 | `python tools/register-staff.py --name "昵称" --role <角色> --task "描述" --motto "签名"` |
-| 更新员工状态 | `python tools/register-staff.py --name "昵称" --update-status completed` |
-| 列出会话 | `python tools/export_conversation.py --list` |
-| 导出指定会话 | `python tools/export_conversation.py --session <id> --staff <昵称>` |
-| 导出最新会话 | `python tools/export_conversation.py --latest --staff <昵称>` |
-| 导出并降噪 | `python tools/export_conversation.py --latest --staff <昵称> --denoise` |
-| 降噪 MD 文件 | `python tools/denoise_md.py <input.md> [-o <output.md>]` |
-| 自动留痕（手动触发） | `python tools/session-end-log.py [--project <path>]` |
-| 安装 hook | `python tools/setup_steps/05_install_hooks.py [--project <path>]` |
-| 卸载 hook | `python tools/setup_steps/05_install_hooks.py --uninstall` |
-| 运行降噪测试 | `python tools/test_denoise.py` |
+| 初始化 | `python tools/setup.py` 或 `setup.bat` |
+| 架构师 | `/a "需求"` |
+| 工程师 | `/e task-001` |
+| 测试员 | `/t task-001` |
+| 审核员 | `/r task-001` |
+| 合并员 | `/m task-001` |
+| 查状态 | `/a "status"` |
+| 同步技能 | `python tools/sync-skills.py` |
+| 模板同步 | `python tools/sync-template.py --merge` |
+| 导出对话 | `python tools/conversation/export.py` |
+| 构建可执行 | `python tools/build_executables.py` |

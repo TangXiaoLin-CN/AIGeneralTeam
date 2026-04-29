@@ -5,12 +5,14 @@
 - **branch**: feature/task-XXX
 - **depends_on**: []
 - **blocks**: []
+- **shared_files**: []
+- **needs_retest**: false
 - **priority**: normal
 - **created**: [date]
 - **updated**: [date]
 - **assignee**: [员工昵称, filled when engineer starts]
-- **reviewer**: [员工昵称, filled when reviewer starts]
 - **tester**: [员工昵称, filled when tester starts]
+- **reviewer**: [员工昵称, filled when reviewer starts]
 
 ## Context
 <!-- Use Chinese -->
@@ -74,12 +76,14 @@ Work on branch feature/task-XXX.
 <!-- Use Chinese -->
 <!-- Filled by Tester: test results, failure descriptions, suggested fix directions -->
 <!-- Test log details: tasks/task-XXX-test-log.md -->
+<!-- Screenshots: tests/screenshots/task-XXX/ -->
 <!-- End with: — By [昵称]。「[个性词语]」 -->
 
 
 ## Review Comments
 <!-- Use Chinese -->
 <!-- Filled by Reviewer: code quality, test coverage, architecture compliance -->
+<!-- If changes_requested, set needs_retest field to indicate whether Tester must re-test -->
 <!-- End with: — By [昵称]。「[个性词语]」 -->
 
 

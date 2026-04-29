@@ -121,6 +121,13 @@ def main():
         print()
         sys.exit(1)
 
+    # Warning for commits without task prefix (non-blocking)
+    if not re.match(r'\[(task-|merge|fix|feat|docs|refactor)', commit_message, re.IGNORECASE):
+        print()
+        print("[WARNING] 提交信息建议以 [task-XXX]、[merge]、[fix] 等前缀开头。")
+        print(f"当前提交信息: {commit_message[:80].strip()}")
+        print()
+
     # All checks passed
     sys.exit(0)
 

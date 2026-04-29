@@ -1,0 +1,16 @@
+{
+  "project_name": "",
+  "ai_repo_mode": "standalone",
+  "related_repos": [
+    {
+      "name": "代码仓库",
+      "path": "../ProjectCode",
+      "branch": "develop",
+      "description": "项目主代码仓库"
+    }
+  ],
+  "platform": "auto",
+  "language": "zh-CN",
+  "template_remote": "template",
+  "template_source": "https://github.com/your-org/GeneralAITeam.git"
+}
