@@ -7,6 +7,14 @@
       "motto": "大破大立",
       "status": "active",
       "created": "2026-04-29T18:10:05.682436"
+    },
+    {
+      "nickname": "图南",
+      "role": "architect",
+      "task": "探索项目结构，理解项目全貌",
+      "motto": "纲举目张，一览无余",
+      "status": "active",
+      "created": "2026-05-06T14:39:18.099659"
     }
   ]
 }
