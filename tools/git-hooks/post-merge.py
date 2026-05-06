@@ -27,7 +27,7 @@ def main():
 
     # 检查是否有大规模删除
     result = subprocess.run(
-        ["git", "diff", "HEAD~1", "--numstat"],
+        ["git", "-c", "core.quotePath=false", "diff", "HEAD~1", "--numstat"],
         capture_output=True, text=True
     )
     if result.returncode == 0:
@@ -37,6 +37,7 @@ def main():
                 parts = line.split("\t")
                 if len(parts) == 3:
                     added, deleted, filepath = parts
+                    filepath = filepath.strip('"')
                     try:
                         if added != "-" and deleted != "-":
                             del_count = int(deleted)
