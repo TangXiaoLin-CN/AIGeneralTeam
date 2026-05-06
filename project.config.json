@@ -1,16 +1,16 @@
 {
-  "project_name": "",
+  "project_name": "MomoMemoryPlugin",
   "ai_repo_mode": "standalone",
   "related_repos": [
     {
       "name": "代码仓库",
-      "path": "../ProjectCode",
+      "path": "..",
       "branch": "develop",
-      "description": "项目主代码仓库"
+      "description": "MomoMemoryPlugin 主代码仓库（VS Code 插件 + .NET 后端 + Rider 插件）"
     }
   ],
   "platform": "auto",
   "language": "zh-CN",
   "template_remote": "template",
-  "template_source": "https://github.com/your-org/GeneralAITeam.git"
+  "template_source": "https://github.com/TangXiaoLin-CN/AIGeneralTeam.git"
 }
