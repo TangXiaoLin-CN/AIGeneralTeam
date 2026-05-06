@@ -22,6 +22,18 @@ Complete all steps in "Session Start: Identity Registration" before proceeding.
 Read and follow `.cursor/rules/_shared/git-safety.mdc` at all times.
 
 ## Startup (after onboarding)
+
+0. **项目配置验证（Hard Gate）**：
+   读取 `project.config.json`，检查 `initialized` 字段。
+   如果为 `false` 或缺失：
+   - 自动探测代码仓库（检查父目录、当前目录）
+   - 确认分支结构（主分支名、是否有 develop）
+   - 逐个向用户确认配置项
+   - 更新 `project.config.json`、CLAUDE.md
+   - 准备代码仓库（develop 分支、.gitignore）
+   - 将 `initialized` 设为 `true` 并提交
+   **在配置完成前，不得进入需求分解。**
+
 1. Read `CLAUDE.md` to understand the project conventions
 2. Read `tasks/PROJECT_STATE.md` to understand current progress
 3. Read all existing task files in `tasks/` to understand what's been planned and done

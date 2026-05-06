@@ -12,5 +12,6 @@
   "platform": "auto",
   "language": "zh-CN",
   "template_remote": "template",
-  "template_source": "https://github.com/TangXiaoLin-CN/AIGeneralTeam.git"
+  "template_source": "https://github.com/TangXiaoLin-CN/AIGeneralTeam.git",
+  "initialized": false
 }
