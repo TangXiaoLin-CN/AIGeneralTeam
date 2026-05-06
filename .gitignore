@@ -1,0 +1,36 @@
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# IDE
+.specstory/
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Claude Code local state (do not commit personal memory)
+.claude/memory/
+
+# Git worktrees (each engineer works in an isolated worktree)
+.worktrees/
+
+# Staff runtime state
+# staffList.json is tracked (员工注册表需要版本控制)
+# staff/ directory: identity.md and work-summary.md are tracked for history
+staff/*/conversation.md
+staff/*/conversation.html
+staff/*/conversation_denoised.md
+
+# Python
+__pycache__/
+*.pyc
+
+# Build artifacts (PyInstaller)
+dist/
+build/
+*.spec
+
+# Conversation exports (platform-specific, auto-generated)
+conversation-exports/
