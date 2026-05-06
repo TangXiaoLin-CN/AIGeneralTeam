@@ -15,6 +15,14 @@
       "motto": "纲举目张，一览无余",
       "status": "active",
       "created": "2026-05-06T14:39:18.099659"
+    },
+    {
+      "nickname": "铁匠",
+      "role": "engineer",
+      "task": "task-001 Rider插件编译级问题修复",
+      "motto": "代码如铁，千锤百炼",
+      "status": "active",
+      "created": "2026-05-06T15:14:29.840546"
     }
   ]
 }
