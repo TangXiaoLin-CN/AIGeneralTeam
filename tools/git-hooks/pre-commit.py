@@ -25,7 +25,7 @@ def get_current_branch():
 def get_staged_files():
     """获取暂存区中被修改的文件列表及其状态。"""
     result = subprocess.run(
-        ["git", "diff", "--cached", "--name-status"],
+        ["git", "-c", "core.quotePath=false", "diff", "--cached", "--name-status"],
         capture_output=True, text=True
     )
     if result.returncode != 0:
@@ -35,7 +35,8 @@ def get_staged_files():
         if line:
             parts = line.split("\t", 1)
             if len(parts) == 2:
-                files.append((parts[0], parts[1]))
+                filepath = parts[1].strip('"')
+                files.append((parts[0], filepath))
     return files
 
 
